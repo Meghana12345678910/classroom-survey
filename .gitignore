@@ -1,0 +1,30 @@
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and secrets (keep the empty example tracked)
+.env
+.env.*
+!.env.example
+*.local
+
+# Tool caches and local service state
+.vite/
+.cache/
+.wrangler/
+supabase/.temp/
+supabase/.branches/
+
+# Logs
+*.log
+
+# Editor and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo

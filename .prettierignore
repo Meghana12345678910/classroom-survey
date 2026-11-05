@@ -1,0 +1,11 @@
+node_modules/
+dist/
+package-lock.json
+*.tsbuildinfo
+Classroom-Survey/
+# Preserve the supplied requirements and planning documents.
+Classroom_Survey_Web_App_Specification.md
+DATABASE.md
+API.md
+UI.md
+TODO.md
