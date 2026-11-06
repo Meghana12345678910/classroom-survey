@@ -8,7 +8,7 @@ function sql(query) {
     const child = spawn('docker', [
       'exec',
       '-i',
-      'classroom-survey-phase2-test',
+      process.env.SURVEY_TEST_CONTAINER ?? 'classroom-survey-phase2-test',
       'psql',
       '-X',
       '-U',

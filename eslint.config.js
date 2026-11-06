@@ -6,7 +6,15 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'Classroom-Survey/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'Classroom-Survey/**',
+      'test-results/**',
+      'playwright-report/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -22,8 +30,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['*.{js,ts}', 'scripts/**/*.mjs'],
-    languageOptions: { globals: globals.node },
+    files: ['*.{js,ts,mjs}', 'scripts/**/*.mjs', 'e2e/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   prettier,
 );

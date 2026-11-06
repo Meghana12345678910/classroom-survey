@@ -282,20 +282,26 @@ Verification: eight added automated cases; full suite 210 passed. Keyboard tests
 
 # Phase 14 — Testing
 
-- [ ] Test instructor login.
-- [ ] Test survey creation.
-- [ ] Test survey editing.
-- [ ] Test activation.
-- [ ] Test closing surveys.
-- [ ] Test QR-code links.
-- [ ] Test student submissions.
-- [ ] Test duplicate-submission prevention.
-- [ ] Test results calculations.
-- [ ] Test CSV export.
-- [ ] Test mobile layout.
-- [ ] Test with at least two browsers.
-- [ ] Test unauthorized access attempts.
-- [ ] Test database Row Level Security.
+- [x] Test instructor login.
+- [x] Test survey creation.
+- [x] Test survey editing.
+- [x] Test activation.
+- [x] Test closing surveys.
+- [x] Test QR-code links.
+- [x] Test student submissions.
+- [x] Test duplicate-submission prevention.
+- [x] Test results calculations.
+- [x] Test CSV export.
+- [x] Test mobile layout.
+- [x] Test with at least two browsers.
+- [x] Test unauthorized access attempts.
+- [x] Test database Row Level Security.
+
+Verified Phase 14 automated scope: 210/210 Vitest tests and 20/20 Playwright cases (10 each in Chromium and Firefox), including real browser UI/layout, actual SDK HTTP wiring with synthetic intercepted responses, QR PNGs/public links, CSV downloads, auth/route behavior, create/edit/reordering/validation, lifecycle, submissions/duplicates/closed links, counts/charts/history, duplication, mobile reflow, keyboard access, and loading/error recovery.
+
+Database verification: all nine local SQL suites passed against the actual existing schema/functions/RLS on disposable PostgreSQL 17 with an Auth-role shim; three concurrency scenarios passed. A 200-client local pgbench test stored 200 responses and 200 answers successfully. Existing remote anonymous probes passed 11 safe read/rejection checks; no active rows were present, so this is not a new positive remote active-read claim. Earlier user-confirmed remote role verification remains the evidence for privileged remote fixtures. Desktop Excel synthetic CSV import passed. Lint, formatting, and production build pass.
+
+No confirmed product bugs were found; no application code or schema was changed. Test harness issues were corrected without altering product behavior. These checkboxes record the tested boundaries, not live instructor-account or physical-device acceptance. Live Supabase Auth/browser writes, real QR/projector scans, screen readers, production-preview integration, and hosted performance remain manual in `TESTING.md`, which maps every required behavior to evidence and provides exact acceptance steps. No credentials were displayed or remote fixtures written. Phase 15 has not begun.
 
 ---
 
