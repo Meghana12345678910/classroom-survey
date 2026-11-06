@@ -4,7 +4,7 @@
 
 This roadmap breaks the implementation into small, testable phases ordered from foundational work to advanced features.
 
-Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phases 3 and 4 are implemented and covered by automated tests; live instructor-account browser checks remain manual. Phase 5 is complete, with local automated tests and user-confirmed remote Save Draft verification. Phase 6 is implemented and tested; live presentation browser checks remain manual. Phase 7 has not been started.
+Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phases 3 and 4 are implemented and covered by automated tests; live instructor-account browser checks remain manual. Phase 5 is complete, with local automated tests and user-confirmed remote Save Draft verification. Phase 6 is implemented and tested; live presentation browser checks remain manual. Phase 7 is implemented and verified with local automated tests, user-confirmed remote SQL verification, and a read-only app connection check. Phase 8 has not been started.
 
 ## Verified implementation status
 
@@ -12,7 +12,7 @@ Phase 1 now includes a React + TypeScript + Vite application, required dependenc
 
 Verified: TypeScript checks, ESLint with zero warnings, Prettier checks, production build, installed dependency validation, and local HTTP checks for production HTML/JavaScript/CSS. Tailwind utility compilation and the two empty environment variables were also verified. The final dependency installation reported zero vulnerabilities. Browser visual and accessibility checks remain manual; see README.md.
 
-Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phases 7 through 15 have not been started.
+Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phase 7 verification is recorded below. Phases 8 through 15 have not been started.
 
 ---
 
@@ -153,18 +153,26 @@ Verification: full automated suite passes (94 tests, including 25 added cases an
 
 # Phase 7 — Student Survey Page
 
-- [ ] Create the public route `/s/:surveyId`.
-- [ ] Load the requested active survey.
-- [ ] Show an error if the survey does not exist.
-- [ ] Show a message if the survey is closed.
-- [ ] Render survey title and description.
-- [ ] Render Multiple Choice questions.
-- [ ] Render True / False questions.
-- [ ] Validate required answers.
-- [ ] Add Submit button.
-- [ ] Store response and answers in Supabase.
-- [ ] Show a submission confirmation page.
-- [ ] Make the entire experience mobile friendly.
+- [x] Create the public route `/s/:slug` (consistent with API.md, UI.md, and the QR URL).
+- [x] Load the requested active survey.
+- [x] Show an error if the survey does not exist.
+- [x] Show a message if the survey is closed.
+- [x] Render survey title and description.
+- [x] Render Multiple Choice questions.
+- [x] Render True / False questions.
+- [x] Validate required answers.
+- [x] Add Submit button.
+- [x] Store response and answers in Supabase.
+- [x] Show a submission confirmation page.
+- [x] Make the entire experience mobile friendly.
+
+Verified locally: public lazy-loaded student route without an Auth provider, ordered question/choice loading, semantic radio groups and large mobile touch targets, required-answer validation, pending controls, atomic submission through the unchanged Phase 2 RPC, success confirmation, friendly validation/network errors, and retained answers on retry. A separate anonymous Supabase client does not inherit an instructor session. Full automated suite passes (122 tests; 28 new cases), with lint, formatting, and TypeScript/production build passing. Local PostgreSQL tests verify active-only reads, status-only closed/archived lookup, hidden draft/missing links, results privacy, anonymous submission persistence, and rejection after closing. Real-account/device browser checks remain manual.
+
+The user confirmed successful execution of `supabase/003_public_survey_status.sql` followed by `supabase/verify_phase7.sql` in Supabase SQL Editor. This verifies the status-only lookup, active-only anonymous content reads, hidden draft/missing links, results privacy, anonymous submission persistence, and rejection after closure; fixtures rolled back. A subsequent `node scripts/verify-student-remote.mjs` check independently passed against the configured app project without exposing values or writing remote data. The lookup returns no titles, IDs, questions, answers, or results. All 12 Phase 7 items are checked; no further manual Supabase steps are needed for this phase.
+
+An initial remote verification attempt failed with PostgreSQL `42883` because the status function was absent. This was resolved by running the installer before the verifier; the user subsequently confirmed success and the read-only app connection check passed. The failed attempt was not counted as verification. Installer confirmation and a verifier preflight now make this prerequisite explicit.
+
+Phase boundary: the existing submission RPC requires an anonymous token. Phase 7 generates a cryptographic request token only in page memory and reuses it for network retries. It is not stored in localStorage/sessionStorage and does not implement cross-refresh duplicate protection. Friendly handling of duplicate errors comes from the existing backend. All Phase 8 checklist items remain unchecked; results, export, and other later features are untouched.
 
 ---
 

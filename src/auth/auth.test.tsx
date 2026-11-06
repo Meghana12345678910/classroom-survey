@@ -17,6 +17,10 @@ vi.mock('../lib/surveys', async (original) => ({
   ...(await original<typeof import('../lib/surveys')>()),
   listSurveys: () => Promise.resolve([]),
 }));
+vi.mock('../lib/student-survey', async (original) => ({
+  ...(await original<typeof import('../lib/student-survey')>()),
+  loadStudentSurvey: () => Promise.resolve({ kind: 'not_found' }),
+}));
 
 const session: Session = {
   access_token: 'synthetic-test-token',
@@ -76,8 +80,11 @@ describe('Phase 3 instructor authentication', () => {
     expect(auth.getSession).not.toHaveBeenCalled();
   });
 
-  it('does not put public student URLs behind instructor login', () => {
+  it('does not put public student URLs behind instructor login', async () => {
     renderRoute('/s/example');
+    expect(
+      await screen.findByRole('heading', { name: 'Survey not found.' }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Instructor Login' }),
     ).not.toBeInTheDocument();

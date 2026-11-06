@@ -8,6 +8,16 @@ import { lazy, Suspense } from 'react';
 
 const PresentSurveyPage = lazy(() => import('./pages/PresentSurveyPage'));
 const SurveyEditorPage = lazy(() => import('./pages/SurveyEditorPage'));
+const StudentSurveyPage = lazy(() => import('./pages/StudentSurveyPage'));
+
+function StudentRoute() {
+  const { slug } = useParams();
+  return (
+    <Suspense fallback={<p role="status">Loading survey…</p>}>
+      <StudentSurveyPage key={slug} slug={slug!} />
+    </Suspense>
+  );
+}
 
 function PresentRoute() {
   const { id } = useParams();
@@ -50,6 +60,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/s/:slug" element={<StudentRoute />} />
       <Route element={<InstructorRoutes />}>
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>
