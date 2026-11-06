@@ -39,16 +39,9 @@ Set these variables for **Production before the first build**:
 
 ## SPA routing and public URLs
 
-`public/_redirects` is copied to `dist/_redirects`:
+No custom `_redirects` file is shipped. Cloudflare Pages automatically serves the SPA entry point for non-asset paths when there is no top-level `404.html`, so direct `/login`, `/dashboard`, `/surveys/...`, and `/s/...` requests reach React Router. Static assets continue to be served normally. Do not add `.html`/`index` normalization redirects or rewrites to `/index.html`; Pages already handles HTML URL normalization.
 
-```text
-/login /index.html 200
-/dashboard /index.html 200
-/surveys/* /index.html 200
-/s/* /index.html 200
-```
-
-These are internal rewrites, preserving the requested route. They leave `/assets/*` untouched. There is no top-level `404.html`; Cloudflare's native SPA fallback also covers other non-asset routes. Vite's default root base is compatible with a Pages domain or root custom domain.
+The previous explicit `/index.html` rewrites were rejected by Cloudflare as infinite loops on the wildcard rules. They have been removed. Artifact checks now assert that both `dist/_redirects` and `dist/404.html` are absent. Vite's default root base remains compatible with a Pages domain or root custom domain. The corrected edge behavior still requires a successful redeployment and live URL verification.
 
 The presentation page constructs `/s/<public_slug>` from `window.location.origin`. Open the app at its stable production `https://<project>.pages.dev` or custom-domain origin before presenting QR codes. A QR generated on localhost or a preview origin will point to that origin. Cloudflare's build-time `CF_PAGES_URL` is not used as the QR host, so there is no deployment-hash URL baked into source. The same URL is passed to actual QR generation and shown as fallback text. Representative Pages/custom-domain origin tests pass; the actual final host cannot be verified before the production URL is known.
 
@@ -76,7 +69,7 @@ node scripts/verify-deployment-secrets.mjs
 node scripts/verify-production-auth.mjs
 ```
 
-The simulated Pages build reads local public configuration without printing it and sets `CF_PAGES=1` for the build subprocess. Artifact checks verify compiled HTML/assets, copied rewrites, no top-level 404, assets below the Pages per-file limit, and direct HTTP requests to all required deep links using Vite preview. This is not a claim that Cloudflare edge routing or live Auth was tested. Browser tests remain isolated from the real Supabase project.
+The simulated Pages build reads local public configuration without printing it and sets `CF_PAGES=1` for the build subprocess. Artifact checks verify compiled HTML/assets, absence of custom redirects and top-level 404, assets below the Pages per-file limit, and direct HTTP requests to all required deep links using Vite preview. This is not a claim that Cloudflare edge routing or live Auth was tested. Browser tests remain isolated from the real Supabase project.
 
 ## Manual publish sequence
 

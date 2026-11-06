@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 function run(overrides: Record<string, string>) {
   const env = {
@@ -46,10 +46,8 @@ it.each(['sb_secret_synthetic_forbidden', 'eyJservice_role_synthetic'])(
 it('leaves local builds available without Cloudflare configuration', () => {
   expect(run({ CF_PAGES: '' }).status).toBe(0);
 });
-it('keeps explicit SPA routes scoped away from static assets', () => {
-  const redirects = readFileSync('public/_redirects', 'utf8');
-  for (const path of ['/login', '/dashboard', '/surveys/*', '/s/*'])
-    expect(redirects).toContain(`${path} /index.html 200`);
-  expect(redirects).not.toMatch(/^\/\*\s/m);
+it('uses Cloudflare native SPA routing without custom redirects or a top-level 404', () => {
+  expect(existsSync('public/_redirects')).toBe(false);
+  expect(existsSync('public/404.html')).toBe(false);
   expect(readFileSync('.node-version', 'utf8').trim()).toBe('24.14.0');
 });

@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { preview } from 'vite';
-assert.equal(
-  readFileSync('dist/_redirects', 'utf8'),
-  readFileSync('public/_redirects', 'utf8'),
-);
+assert.ok(!existsSync('public/_redirects'));
+assert.ok(!existsSync('dist/_redirects'));
 assert.ok(!existsSync('dist/404.html'));
 const assets = readdirSync('dist/assets');
 assert.ok(
@@ -41,7 +39,7 @@ try {
     assert.ok(!response.headers.get('content-type')?.includes('text/html'));
   }
   console.log(
-    'PASS: production HTML/deep links/static assets served; SPA rewrites copied; no top-level 404; all assets below Pages size limit. Cloudflare edge routing still requires the live URL.',
+    'PASS: production HTML/deep links/static assets served; no custom _redirects or top-level 404, preserving Cloudflare native SPA fallback; all assets below Pages size limit. Cloudflare edge routing still requires the live URL.',
   );
 } finally {
   await new Promise((done) => server.httpServer.close(done));
