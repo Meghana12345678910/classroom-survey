@@ -4,7 +4,7 @@
 
 This roadmap breaks the implementation into small, testable phases ordered from foundational work to advanced features.
 
-Phases 1 through 15 define the MVP workflow. Phase 1 — Project Setup is implemented and verified. Phase 2 — Supabase Project and Database is next and has not been started.
+Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phase 2 remote database-role verification passed, as confirmed by the user. Phase 3 has not been started.
 
 ## Verified implementation status
 
@@ -12,7 +12,7 @@ Phase 1 now includes a React + TypeScript + Vite application, required dependenc
 
 Verified: TypeScript checks, ESLint with zero warnings, Prettier checks, production build, installed dependency validation, and local HTTP checks for production HTML/JavaScript/CSS. Tailwind utility compilation and the two empty environment variables were also verified. The final dependency installation reported zero vulnerabilities. Browser visual and accessibility checks remain manual; see README.md.
 
-Phases 2 through 15 remain pending or unverified. No database migrations, schema, authentication implementation, or deployment configuration was added. External Supabase, GitHub, and Cloudflare resources remain unverified. An unchecked item does not prove that an external resource is absent. Mark an item complete only when the required code, configuration, database object, or external service exists and has been verified. SQL examples in documentation and previous checkbox values are not completion evidence.
+Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Phases 3 through 15 remain pending; no authentication UI or deployment was added. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior.
 
 ---
 
@@ -34,21 +34,35 @@ Phases 2 through 15 remain pending or unverified. No database migrations, schema
 
 # Phase 2 — Supabase Project and Database
 
-- [ ] Create a Supabase project.
-- [ ] Create the `surveys` table.
-- [ ] Create the `questions` table.
-- [ ] Create the `choices` table.
-- [ ] Create the `responses` table.
-- [ ] Create the `answers` table.
-- [ ] Add foreign-key constraints.
-- [ ] Add database indexes.
-- [ ] Add timestamps.
-- [ ] Add survey-status validation.
-- [ ] Create Row Level Security policies.
-- [ ] Verify students cannot read survey results.
-- [ ] Verify anonymous students can read active surveys.
-- [ ] Verify anonymous students can submit responses.
-- [ ] Verify authenticated instructors have full access.
+Local preparation (separate from remote provisioning):
+
+- [x] Initialize the Supabase client from local environment configuration without displaying values or contacting the remote database.
+- [x] Prepare `supabase/001_initial_schema.sql` with tables, constraints, indexes, timestamps, RLS, lifecycle RPCs, and atomic student submission.
+- [x] Verify schema behavior, permissions, RLS, submission validation, and lifecycle/submission concurrency in disposable local PostgreSQL.
+
+Remote provisioning is confirmed by the user's successful execution of `supabase/001_initial_schema.sql`. Remote behavior verification is confirmed by the user's successful execution of the entire `supabase/verify_phase2.sql` as `postgres`, returning `PASS: Remote Phase 2 database-role verification; all fixture changes rolled back.` No additional setup or verification SQL is needed for Phase 2. Do not rerun the initial setup file. Never run `supabase/tests/local_bootstrap.sql` remotely. Instructor login and Auth configuration are not claimed as tested by the database-role verifier.
+
+- [x] Create a Supabase project.
+- [x] Create the `surveys` table.
+- [x] Create the `questions` table.
+- [x] Create the `choices` table.
+- [x] Create the `responses` table.
+- [x] Create the `answers` table.
+- [x] Add foreign-key constraints.
+- [x] Add database indexes.
+- [x] Add timestamps.
+- [x] Add survey-status validation.
+- [x] Create Row Level Security policies.
+- [x] Verify students cannot read survey results.
+- [x] Verify anonymous students can read active surveys.
+- [x] Verify anonymous students can submit responses.
+- [x] Verify authenticated instructors have full access.
+- [x] Verify remotely that only one survey can be active.
+- [x] Verify remotely that duplicate submissions are rejected.
+- [x] Verify remotely that invalid questions or choices are rejected.
+- [x] Confirm the remote verification transaction rolled back its fixture data and lifecycle changes.
+
+Evidence: `node scripts/verify-phase2-remote.mjs` previously passed eight remote anonymous API checks. Its empty survey result and rejected nonexistent-survey submission were not treated as positive-flow verification. The subsequently confirmed remote SQL verifier supplied the positive fixture-based checks and all remaining database-role assertions. Local SQL integration/concurrency tests and rollback-verifier validation also passed. All Phase 2 items are now checked; Phases 3 through 16 remain unchecked.
 
 ---
 

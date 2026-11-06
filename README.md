@@ -1,7 +1,7 @@
 # Classroom Survey
 
 Phase 1 foundation: React, TypeScript, Vite, Tailwind CSS, and a basic landing page.
-No authentication, database, survey workflows, or deployment is implemented yet.
+Phase 2 adds local Supabase client initialization and tested database setup SQL. Remote schema installation remains a manual step. No authentication UI, survey workflows, or deployment is implemented yet.
 
 ## Local development
 
@@ -18,6 +18,7 @@ Open the local URL printed by Vite. The landing page works without environment v
 
 ```sh
 npm run typecheck
+npm run verify:supabase
 npm run lint
 npm run format:check
 npm run build
@@ -29,9 +30,9 @@ npm run preview
 
 The npm override selects patched `minimatch` 11 for the linting dependency tree to address advisory GHSA-g3hv-75wg-m249. Recheck the override when updating ESLint or typescript-eslint.
 
-## Environment configuration (future backend integration)
+## Environment configuration
 
-`.env.example` contains only the two public configuration names. When backend integration begins, copy it to `.env.local` and fill in the Supabase project URL and publishable key. No values are needed for Phase 1.
+`.env.example` contains only the two public configuration names. Use `.env.local` for the Supabase project URL and publishable key. Run `npm run verify:supabase` to check client initialization without displaying the values or contacting Supabase. The landing page still works without environment configuration; the client is initialized lazily for later backend use.
 
 All `VITE_` values are exposed to the browser. Never use a secret key, service-role key, database password, or Cloudflare token in these variables. Local environment files, dependencies, and build output are ignored by Git.
 
@@ -39,11 +40,11 @@ All `VITE_` values are exposed to the browser. Never use a secret key, service-r
 
 - `src/pages/`: route-level pages; only the landing page exists.
 - `src/components/`: reserved for shared components.
-- `src/lib/`: reserved for shared utilities and later backend access.
+- `src/lib/`: lazy Supabase client and future shared utilities.
 - `public/`: reserved for static assets.
-- `supabase/`: reserved for future database work; no schema or migrations yet.
+- `supabase/`: Phase 2 SQL, manual installation instructions, and local SQL tests.
 
-See `Classroom_Survey_Web_App_Specification.md`, `DATABASE.md`, `API.md`, `UI.md`, and `TODO.md` for requirements and implementation scope. Phases 2–15 remain pending. Phase 16 is post-MVP and excluded.
+See `Classroom_Survey_Web_App_Specification.md`, `DATABASE.md`, `API.md`, `UI.md`, and `TODO.md` for requirements and implementation scope. Run **`supabase/001_initial_schema.sql`** manually in the Supabase SQL Editor; follow [database setup instructions](supabase/README.md). Remote Phase 2 verification and Phases 3–15 remain pending. Phase 16 is post-MVP and excluded.
 
 ## Manual landing-page checks
 
