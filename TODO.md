@@ -12,7 +12,7 @@ Phase 1 now includes a React + TypeScript + Vite application, required dependenc
 
 Verified: TypeScript checks, ESLint with zero warnings, Prettier checks, production build, installed dependency validation, and local HTTP checks for production HTML/JavaScript/CSS. Tailwind utility compilation and the two empty environment variables were also verified. The final dependency installation reported zero vulnerabilities. Browser visual and accessibility checks remain manual; see README.md.
 
-Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phase 7 verification is recorded below. Phase 8 verification is recorded below. Phase 9 verification is recorded below. Phases 11 through 15 have not been started.
+Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phase 7 verification is recorded below. Phase 8 verification is recorded below. Phase 9 verification is recorded below. Phase 11 CSV export is implemented and covered by automated tests; spreadsheet application checks remain manual. Phases 12 through 15 have not been started.
 
 ---
 
@@ -209,7 +209,7 @@ Verified implementation: protected, lazy-loaded `/surveys/:id/results` uses the 
 
 Verification: 23 new automated cases pass, including actual Recharts SVG rendering, results payload validation, counts/percentages, zero and missing data, unanswered/unavailable states, manual refresh, retry, navigation, and stale-data removal on refresh failure. Full suite: 156 passed. Lint, formatting, and TypeScript/production build pass. Local PostgreSQL tests in `supabase/verify_phase9.sql` verify aggregation/rounding, zero denominators, ordering, empty questions/choices, missing/null choices, safe payloads, anonymous denial, anonymous-Auth-user denial, and caller RLS preservation; fixtures roll back.
 
-The user confirmed successful remote execution of `supabase/004_survey_results.sql` followed by `supabase/verify_phase9.sql`. A separate `node scripts/verify-results-remote.mjs` check passed against the configured app project, confirming anonymous access is denied without reading results or writing data. Tables, RLS policies, and prior functions are unchanged. No further Supabase steps are required for Phase 9. Live instructor browser/chart/refresh checks remain manual in README.md. Phase 10 verification is recorded below; Phase 11 and later checklist items remain unchecked.
+The user confirmed successful remote execution of `supabase/004_survey_results.sql` followed by `supabase/verify_phase9.sql`. A separate `node scripts/verify-results-remote.mjs` check passed against the configured app project, confirming anonymous access is denied without reading results or writing data. Tables, RLS policies, and prior functions are unchanged. No further Supabase steps are required for Phase 9. Live instructor browser/chart/refresh checks remain manual in README.md. Phase 10 verification is recorded below; Phase 11 verification is recorded below; Phase 12 and later checklist items remain unchecked.
 
 ---
 
@@ -223,19 +223,23 @@ The user confirmed successful remote execution of `supabase/004_survey_results.s
 
 Verified: the dashboard combines the existing case-insensitive title/status filters with inclusive Created from/Created through controls using local survey creation dates. Either endpoint may be omitted; reversed ranges show an accessible error. Closed and Archived cards retain View Results links, and their protected results page supports counts, percentages, charts, unanswered labels, and manual refresh without joining controls. Empty historical surveys do not invite students to join. Filtering only reads existing metadata; it does not mutate responses.
 
-Verification: eight added automated cases pass; the full suite passes 164 tests. Local `supabase/tests/phase10.sql` verifies instructor results after activation/closing and archiving, unchanged aggregates, and byte-equivalent JSON representations of the complete stored response/answer rows; fixture changes roll back. Existing archive-only updates and response-aware deletion warnings remain covered. Lint, formatting, and production build pass. No migration, RLS change, remote write, or additional Supabase setup is required; the previously confirmed results RPC is reused. Live browser checks remain manual in README.md. Explicit confirmed deletion still cascades as specified; historical retention applies while surveys are retained or archived. Phase 11 has not begun.
+Verification: eight added automated cases pass; the full suite passes 164 tests. Local `supabase/tests/phase10.sql` verifies instructor results after activation/closing and archiving, unchanged aggregates, and byte-equivalent JSON representations of the complete stored response/answer rows; fixture changes roll back. Existing archive-only updates and response-aware deletion warnings remain covered. Lint, formatting, and production build pass. No migration, RLS change, remote write, or additional Supabase setup is required; the previously confirmed results RPC is reused. Live browser checks remain manual in README.md. Explicit confirmed deletion still cascades as specified; historical retention applies while surveys are retained or archived. Phase 11 verification is recorded below.
 
 ---
 
 # Phase 11 — CSV Export
 
-- [ ] Add Export CSV button.
-- [ ] Export survey metadata.
-- [ ] Export one row per response.
-- [ ] Include submission timestamp.
-- [ ] Include each question and answer.
-- [ ] Create safe CSV escaping.
+- [x] Add Export CSV button.
+- [x] Export survey metadata.
+- [x] Export one row per response.
+- [x] Include submission timestamp.
+- [x] Include each question and answer.
+- [x] Create safe CSV escaping.
 - [ ] Test export with spreadsheet applications.
+
+Verified implementation: the protected results page provides Export CSV with pending/error/retry behavior and browser download cleanup. Authenticated permanent instructors read only the selected survey through existing RLS. Explicit field lists exclude anonymous tokens. All question, choice, response, and answer reads are paginated, including when a server returns less than the requested page size. The CSV has survey metadata columns, response IDs, original submission timestamps, ordered question-text headers, one row per response, selected choice text, and distinct unanswered/unavailable labels. Empty surveys produce headers only. UTF-8 BOM, CRLF records, quoted/escaped fields, and formula-prefix neutralization support spreadsheet imports.
+
+Verification: 20 added automated cases; full suite 184 passed. Tests cover Unicode, commas/quotes/newlines, malicious formula prefixes, pagination, authentication rejection, safe failures without partial downloads, UI pending/retry/unmount behavior, and object URL cleanup. Lint, formatting, and production build pass. No packages, SQL migrations, Supabase configuration changes, or remote writes were required. Actual Excel/LibreOffice/browser checks have not been performed, so the spreadsheet-application item remains unchecked. See README.md. The fixed timestamp cutoff excludes newly arriving submissions, but multiple direct reads are not a database snapshot; close a survey before exporting final totals and avoid concurrent deletion/editing. Phase 12 has not begun.
 
 ---
 

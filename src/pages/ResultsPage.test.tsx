@@ -5,6 +5,11 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { SurveyResults } from '../lib/results';
 import ResultsPage from './ResultsPage';
 const load = vi.hoisted(() => vi.fn());
+const csv = vi.hoisted(() => ({
+  loadSurveyCsv: vi.fn(),
+  downloadSurveyCsv: vi.fn(),
+}));
+vi.mock('../lib/csv-export', () => csv);
 vi.mock('../lib/results', () => ({ loadSurveyResults: load }));
 // The real Recharts component is exercised separately; page tests verify the
 // accessible numeric UI and snapshot lifecycle independently of SVG sizing.
@@ -52,6 +57,8 @@ function show() {
 }
 beforeEach(() => {
   load.mockReset().mockResolvedValue(fixture);
+  csv.loadSurveyCsv.mockReset().mockResolvedValue('CSV content');
+  csv.downloadSurveyCsv.mockReset();
 });
 it('shows title, total responses, per-question counts/percentages, and unanswered labels', async () => {
   show();
@@ -75,7 +82,7 @@ it('shows title, total responses, per-question counts/percentages, and unanswere
   ).toBeInTheDocument();
   expect(screen.getAllByRole('img')).toHaveLength(2);
 });
-it('provides existing navigation without adding CSV or historical filtering', async () => {
+it('provides navigation and instructor CSV export', async () => {
   show();
   await screen.findByRole('heading', { name: 'Recursion Check' });
   expect(
@@ -85,9 +92,7 @@ it('provides existing navigation without adding CSV or historical filtering', as
     'href',
     '/surveys/s/present',
   );
-  expect(
-    screen.queryByRole('button', { name: /Export/ }),
-  ).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled();
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 });
 it('shows zero counts and a clear no-responses state', async () => {
@@ -211,3 +216,56 @@ it.each(['closed', 'archived'] as const)(
     expect(screen.queryByText(/Display the QR code/)).not.toBeInTheDocument();
   },
 );
+
+it('exports once while pending and preserves the displayed results', async () => {
+  show();
+  expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
+  await screen.findByText('3 responses');
+  let resolve!: (value: string) => void;
+  csv.loadSurveyCsv.mockReturnValue(
+    new Promise<string>((done) => {
+      resolve = done;
+    }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+  expect(screen.getByRole('button', { name: /Exporting CSV/ })).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Refresh Results' }),
+  ).toBeDisabled();
+  await act(async () => resolve('download data'));
+  expect(csv.loadSurveyCsv).toHaveBeenCalledExactlyOnceWith('s');
+  expect(csv.downloadSurveyCsv).toHaveBeenCalledExactlyOnceWith(
+    'download data',
+    's',
+  );
+  expect(screen.getByText('3 responses')).toBeInTheDocument();
+});
+it('shows a safe export error, keeps results, and permits retry', async () => {
+  csv.loadSurveyCsv.mockRejectedValueOnce(new Error('PRIVATE'));
+  show();
+  await screen.findByText('3 responses');
+  await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Unable to export results',
+  );
+  expect(screen.queryByText(/PRIVATE/)).not.toBeInTheDocument();
+  expect(csv.downloadSurveyCsv).not.toHaveBeenCalled();
+  expect(screen.getByText('3 responses')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+  expect(csv.downloadSurveyCsv).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+it('does not download after leaving the results page', async () => {
+  const view = show();
+  await screen.findByText('3 responses');
+  let resolve!: (value: string) => void;
+  csv.loadSurveyCsv.mockReturnValue(
+    new Promise<string>((done) => {
+      resolve = done;
+    }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+  view.unmount();
+  await act(async () => resolve('data'));
+  expect(csv.downloadSurveyCsv).not.toHaveBeenCalled();
+});

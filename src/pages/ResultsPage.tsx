@@ -1,14 +1,43 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import ResultsChart from '../components/ResultsChart';
 import { loadSurveyResults, type SurveyResults } from '../lib/results';
 import { statusLabels } from '../lib/surveys';
+import { downloadSurveyCsv, loadSurveyCsv } from '../lib/csv-export';
 
 export default function ResultsPage({ surveyId }: { surveyId: string }) {
   const [data, setData] = useState<SurveyResults | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const exportLock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  async function exportCsv() {
+    if (exportLock.current) return;
+    exportLock.current = true;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const csv = await loadSurveyCsv(surveyId);
+      if (mounted.current) downloadSurveyCsv(csv, surveyId);
+    } catch {
+      if (mounted.current)
+        setExportError(
+          'Unable to export results. Check your instructor session and connection, then try again.',
+        );
+    } finally {
+      exportLock.current = false;
+      if (mounted.current) setExporting(false);
+    }
+  }
   useEffect(() => {
     let active = true;
     void loadSurveyResults(surveyId).then(
@@ -51,11 +80,19 @@ export default function ResultsPage({ surveyId }: { surveyId: string }) {
         <div className="mt-5 flex flex-wrap gap-3">
           <button
             type="button"
-            disabled={loading}
+            disabled={loading || exporting}
             onClick={refresh}
             className="min-h-11 rounded-lg border border-slate-400 bg-white px-5 py-3 font-medium disabled:opacity-50"
           >
             {loading ? 'Loading results…' : 'Refresh Results'}
+          </button>
+          <button
+            type="button"
+            disabled={loading || !data || exporting}
+            onClick={() => void exportCsv()}
+            className="min-h-11 rounded-lg border border-slate-400 bg-white px-5 py-3 font-medium disabled:opacity-50"
+          >
+            {exporting ? 'Exporting CSV…' : 'Export CSV'}
           </button>
           {data?.status === 'active' && (
             <Link
@@ -66,6 +103,16 @@ export default function ResultsPage({ surveyId }: { surveyId: string }) {
             </Link>
           )}
         </div>
+        {exportError && (
+          <p role="alert" className="mt-6 text-red-800">
+            {exportError}
+          </p>
+        )}
+        {exporting && (
+          <p role="status" className="mt-4">
+            Preparing CSV download…
+          </p>
+        )}
         {error && (
           <p role="alert" className="mt-6 text-red-800">
             {error}
