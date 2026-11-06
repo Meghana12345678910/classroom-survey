@@ -15,7 +15,13 @@ export function getSupabaseClient(): SupabaseClient {
   try {
     const parsed = new URL(url);
     if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
-    client = createClient(url, key);
+    client = createClient(url, key, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+      },
+    });
   } catch {
     // SDK errors may contain configuration values. Never forward them.
     throw new Error('Supabase public environment configuration is invalid.');

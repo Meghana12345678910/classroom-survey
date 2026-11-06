@@ -4,7 +4,7 @@
 
 This roadmap breaks the implementation into small, testable phases ordered from foundational work to advanced features.
 
-Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phase 2 remote database-role verification passed, as confirmed by the user. Phase 3 has not been started.
+Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phase 3 authentication is implemented and covered by automated tests; live instructor-account browser checks remain manual. Phase 4 has not been started.
 
 ## Verified implementation status
 
@@ -12,7 +12,7 @@ Phase 1 now includes a React + TypeScript + Vite application, required dependenc
 
 Verified: TypeScript checks, ESLint with zero warnings, Prettier checks, production build, installed dependency validation, and local HTTP checks for production HTML/JavaScript/CSS. Tailwind utility compilation and the two empty environment variables were also verified. The final dependency installation reported zero vulnerabilities. Browser visual and accessibility checks remain manual; see README.md.
 
-Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Phases 3 through 15 remain pending; no authentication UI or deployment was added. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior.
+Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phases 4 through 15 remain pending; deployment has not been added.
 
 ---
 
@@ -62,19 +62,23 @@ Remote provisioning is confirmed by the user's successful execution of `supabase
 - [x] Verify remotely that invalid questions or choices are rejected.
 - [x] Confirm the remote verification transaction rolled back its fixture data and lifecycle changes.
 
-Evidence: `node scripts/verify-phase2-remote.mjs` previously passed eight remote anonymous API checks. Its empty survey result and rejected nonexistent-survey submission were not treated as positive-flow verification. The subsequently confirmed remote SQL verifier supplied the positive fixture-based checks and all remaining database-role assertions. Local SQL integration/concurrency tests and rollback-verifier validation also passed. All Phase 2 items are now checked; Phases 3 through 16 remain unchecked.
+Evidence: `node scripts/verify-phase2-remote.mjs` previously passed eight remote anonymous API checks. Its empty survey result and rejected nonexistent-survey submission were not treated as positive-flow verification. The subsequently confirmed remote SQL verifier supplied the positive fixture-based checks and all remaining database-role assertions. Local SQL integration/concurrency tests and rollback-verifier validation also passed. All Phase 2 items are checked; later-phase status is tracked below.
 
 ---
 
 # Phase 3 — Instructor Authentication
 
-- [ ] Create the instructor login page.
-- [ ] Connect login to Supabase Auth.
-- [ ] Add logout.
-- [ ] Create an authentication context/provider.
-- [ ] Create a protected-route component.
-- [ ] Redirect unauthenticated users to login.
-- [ ] Show the logged-in instructor in the dashboard.
+- [x] Create the instructor login page.
+- [x] Connect login to Supabase Auth.
+- [x] Add logout.
+- [x] Create an authentication context/provider.
+- [x] Create a protected-route component.
+- [x] Redirect unauthenticated users to login.
+- [x] Show the logged-in instructor in the dashboard.
+
+Verified implementation: 20 Vitest/Testing Library tests cover real UI/provider/route integration with a mocked Supabase Auth boundary. They verify email/password login wiring, required fields, friendly errors without raw SDK details, loading controls, logout success/failure, restoration on direct load, auth-event updates, stale-session race prevention, anonymous-account rejection, listener cleanup, public-route access, and instructor identity. Supabase client persistence and automatic token refresh are explicitly configured. Lint, formatting, and TypeScript/production build pass.
+
+Verification limit: a real instructor account has not been used in automated or manual browser tests by the agent. Confirm account setup/Auth restrictions and run the exact login, refresh, cross-tab logout, keyboard/mobile, and production-preview checks in README.md. These implementation checkboxes do not claim live sign-in was verified. The dashboard is only an identity/logout shell; survey data, management controls, and the Phase 4 dashboard layout remain unimplemented. Students are not required to authenticate; their survey UI remains Phase 7.
 
 ---
 

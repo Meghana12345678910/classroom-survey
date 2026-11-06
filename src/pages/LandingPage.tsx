@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 export default function LandingPage() {
   return (
     <main className="flex min-h-svh items-center justify-center bg-slate-50 px-6 py-12 text-slate-900">
@@ -14,20 +16,12 @@ export default function LandingPage() {
         <p className="mt-4 text-lg leading-relaxed text-slate-600">
           Quick in-class understanding checks
         </p>
-        <button
-          type="button"
-          disabled
-          aria-describedby="login-availability"
-          className="mt-8 min-h-11 w-full rounded-lg bg-slate-200 px-6 py-3 font-semibold text-slate-600 disabled:cursor-not-allowed sm:w-auto"
+        <Link
+          to="/login"
+          className="mt-8 inline-block min-h-11 w-full rounded-lg bg-slate-900 px-6 py-3 font-semibold text-white sm:w-auto"
         >
           Instructor Login
-        </button>
-        <p
-          id="login-availability"
-          className="mt-3 text-sm leading-relaxed text-slate-600"
-        >
-          Instructor login is not available yet.
-        </p>
+        </Link>
       </section>
     </main>
   );
