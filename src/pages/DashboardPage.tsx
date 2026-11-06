@@ -21,6 +21,8 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateThrough, setDateThrough] = useState('');
   const [status, setStatus] = useState<SurveyStatus | 'all'>('all');
   const [reload, setReload] = useState(0);
   const [listing, setListing] = useState<{
@@ -147,13 +149,23 @@ export default function DashboardPage() {
       setLoggingOut(false);
     }
   }
-  const visibleSurveys = listing.surveys.filter(
-    (survey) =>
+  const invalidRange = Boolean(
+    dateFrom && dateThrough && dateFrom > dateThrough,
+  );
+  const visibleSurveys = listing.surveys.filter((survey) => {
+    const created = new Date(survey.created_at);
+    // Match the local calendar date displayed on each survey card, not UTC.
+    const day = `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}-${String(created.getDate()).padStart(2, '0')}`;
+    return (
+      !invalidRange &&
+      (!dateFrom || day >= dateFrom) &&
+      (!dateThrough || day <= dateThrough) &&
       (status === 'all' || survey.status === status) &&
       survey.title
         .toLocaleLowerCase()
-        .includes(search.trim().toLocaleLowerCase()),
-  );
+        .includes(search.trim().toLocaleLowerCase())
+    );
+  });
   return (
     <main className="min-h-svh bg-slate-50 px-6 py-12 text-slate-900">
       <div className="mx-auto max-w-5xl">
@@ -230,6 +242,49 @@ export default function DashboardPage() {
             </select>
           </div>
         </div>
+        <p id="history-help" className="mt-4 text-sm text-slate-600">
+          To browse historical results, choose Closed or Archived and select
+          View Results. Dates filter survey creation dates in your local time,
+          including both endpoints. Archive surveys to preserve their responses.
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="survey-date-from" className="block font-medium">
+              Created from
+            </label>
+            <input
+              id="survey-date-from"
+              type="date"
+              value={dateFrom}
+              aria-describedby="history-help"
+              disabled={pending}
+              onChange={(event) => setDateFrom(event.target.value)}
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2"
+            />
+          </div>
+          <div>
+            <label htmlFor="survey-date-through" className="block font-medium">
+              Created through
+            </label>
+            <input
+              id="survey-date-through"
+              type="date"
+              value={dateThrough}
+              aria-describedby={
+                invalidRange ? 'history-help date-range-error' : 'history-help'
+              }
+              aria-invalid={invalidRange}
+              disabled={pending}
+              onChange={(event) => setDateThrough(event.target.value)}
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2"
+            />
+          </div>
+        </div>
+        {invalidRange && (
+          <p id="date-range-error" role="alert" className="mt-3 text-red-800">
+            Created through must be on or after Created from.
+          </p>
+        )}
         {listing.loading ? (
           <p role="status" className="mt-8">
             Loading surveys…
@@ -265,7 +320,7 @@ export default function DashboardPage() {
                 onAction={(item, action) => void manage(item, action)}
               />
             ))}
-            {visibleSurveys.length === 0 && (
+            {!invalidRange && visibleSurveys.length === 0 && (
               <p>No surveys match your search.</p>
             )}
           </section>

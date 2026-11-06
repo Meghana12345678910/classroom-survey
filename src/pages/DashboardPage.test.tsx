@@ -1,4 +1,11 @@
-import { act, render, screen, within, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
@@ -309,4 +316,67 @@ it('keeps existing logout behavior', async () => {
   await card();
   await userEvent.click(screen.getByRole('button', { name: 'Logout' }));
   expect(signOut).toHaveBeenCalledTimes(1);
+});
+
+it('combines inclusive local creation dates, title, and historical status without writing data', async () => {
+  const dates = [
+    '2026-08-16T12:00:00',
+    '2026-08-18T12:00:00',
+    '2026-08-17T23:59:59',
+    '2026-08-17T00:00:00',
+  ];
+  api.listSurveys.mockResolvedValue(
+    fixture.map((s, i) => ({
+      ...s,
+      created_at: new Date(dates[i]).toISOString(),
+    })),
+  );
+  renderDashboard();
+  await card();
+  const user = userEvent.setup();
+  // Native date inputs use ISO values; fireEvent avoids browser-specific date pickers.
+  fireEvent.change(screen.getByLabelText('Created from'), {
+    target: { value: '2026-08-17' },
+  });
+  fireEvent.change(screen.getByLabelText('Created through'), {
+    target: { value: '2026-08-17' },
+  });
+  expect(screen.getAllByRole('article')).toHaveLength(2);
+  for (const [status, title, id] of [
+    ['closed', 'Array Review', 'closed-id'],
+    ['archived', 'Archived Quiz', 'archived-id'],
+  ]) {
+    await user.selectOptions(screen.getByLabelText('Status'), status);
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(
+      (await card(title)).getByRole('link', { name: 'View Results' }),
+    ).toHaveAttribute('href', `/surveys/${id}/results`);
+  }
+  await user.type(screen.getByLabelText('Search by survey title'), '  QUIZ');
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  await user.type(screen.getByLabelText('Search by survey title'), ' missing');
+  expect(screen.getByText('No surveys match your search.')).toBeInTheDocument();
+  expect(api.listSurveys).toHaveBeenCalledTimes(1);
+  expect(api.deleteSurvey).not.toHaveBeenCalled();
+  expect(api.archiveSurvey).not.toHaveBeenCalled();
+  expect(api.changeSurveyStatus).not.toHaveBeenCalled();
+});
+
+it('supports open date bounds, rejects reversed ranges, and restores all surveys when cleared', async () => {
+  renderDashboard();
+  await card();
+  const from = screen.getByLabelText('Created from');
+  const through = screen.getByLabelText('Created through');
+  fireEvent.change(from, { target: { value: '2026-08-18' } });
+  expect(screen.queryAllByRole('article')).toHaveLength(0);
+  fireEvent.change(through, { target: { value: '2026-08-16' } });
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Created through must be on or after Created from.',
+  );
+  expect(through).toHaveAttribute('aria-invalid', 'true');
+  fireEvent.change(from, { target: { value: '' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.queryAllByRole('article')).toHaveLength(0);
+  fireEvent.change(through, { target: { value: '' } });
+  expect(screen.getAllByRole('article')).toHaveLength(4);
 });
