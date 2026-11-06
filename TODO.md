@@ -4,7 +4,7 @@
 
 This roadmap breaks the implementation into small, testable phases ordered from foundational work to advanced features.
 
-Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phases 3 and 4 are implemented and covered by automated tests; live instructor-account browser checks remain manual. Phase 5 is complete, with local automated tests and user-confirmed remote Save Draft verification. Phase 6 is implemented and tested; live presentation browser checks remain manual. Phase 7 is implemented and verified with local automated tests, user-confirmed remote SQL verification, and a read-only app connection check. Phase 8 has not been started.
+Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phases 3 and 4 are implemented and covered by automated tests; live instructor-account browser checks remain manual. Phase 5 is complete, with local automated tests and user-confirmed remote Save Draft verification. Phase 6 is implemented and tested; live presentation browser checks remain manual. Phase 7 is implemented and verified with local automated tests, user-confirmed remote SQL verification, and a read-only app connection check. Phase 8 is implemented and verified with automated frontend and local database/concurrency tests. Phase 9 has not been started.
 
 ## Verified implementation status
 
@@ -12,7 +12,7 @@ Phase 1 now includes a React + TypeScript + Vite application, required dependenc
 
 Verified: TypeScript checks, ESLint with zero warnings, Prettier checks, production build, installed dependency validation, and local HTTP checks for production HTML/JavaScript/CSS. Tailwind utility compilation and the two empty environment variables were also verified. The final dependency installation reported zero vulnerabilities. Browser visual and accessibility checks remain manual; see README.md.
 
-Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phase 7 verification is recorded below. Phases 8 through 15 have not been started.
+Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phase 7 verification is recorded below. Phase 8 verification is recorded below. Phases 9 through 15 have not been started.
 
 ---
 
@@ -172,18 +172,24 @@ The user confirmed successful execution of `supabase/003_public_survey_status.sq
 
 An initial remote verification attempt failed with PostgreSQL `42883` because the status function was absent. This was resolved by running the installer before the verifier; the user subsequently confirmed success and the read-only app connection check passed. The failed attempt was not counted as verification. Installer confirmation and a verifier preflight now make this prerequisite explicit.
 
-Phase boundary: the existing submission RPC requires an anonymous token. Phase 7 generates a cryptographic request token only in page memory and reuses it for network retries. It is not stored in localStorage/sessionStorage and does not implement cross-refresh duplicate protection. Friendly handling of duplicate errors comes from the existing backend. All Phase 8 checklist items remain unchecked; results, export, and other later features are untouched.
+At completion of Phase 7, the required RPC token was held only in page memory. Phase 8 now adds persistent browser identity as recorded below. Results, export, and later features remain untouched.
 
 ---
 
 # Phase 8 — Duplicate Submission Protection
 
-- [ ] Generate an anonymous browser token.
-- [ ] Store the token in local storage.
-- [ ] Save the token with each response.
-- [ ] Prevent the same token from submitting twice to the same survey.
-- [ ] Show a friendly message if a duplicate submission is attempted.
-- [ ] Add a database uniqueness constraint if appropriate.
+- [x] Generate an anonymous browser token.
+- [x] Store the token in local storage.
+- [x] Save the token with each response.
+- [x] Prevent the same token from submitting twice to the same survey.
+- [x] Show a friendly message if a duplicate submission is attempted.
+- [x] Add a database uniqueness constraint if appropriate.
+
+Verified implementation: the first valid submission reads or creates one cryptographic 32-character token in localStorage under `classroom-survey.anonymous-token.v1`. It is reused across reloads, tabs, retries, and different surveys on that origin/profile. Web Locks serialize first-use initialization where available; other browsers use localStorage with a read-back check. Missing/unavailable writes or malformed stored identities fail closed with retained answers and a friendly error instead of sending an ephemeral token. No local submitted flag is trusted as database authority; duplicate attempts reach the existing atomic RPC and receive the existing friendly Already submitted state.
+
+Verification: full automated suite passes (133 tests; 11 added cases). Tests cover persistence, reuse after page remount, network retries, different-survey reuse, storage failures, malformed identities, Web Lock/fallback paths, and duplicate messages. Disposable PostgreSQL assertions in `supabase/tests/phase8.sql` confirm the existing `(survey_id, anonymous_token)` uniqueness constraint, stored token, rejection without extra rows or overwritten answers, different-survey reuse, and protection after reactivation. The existing local concurrency script also passed with one accepted same-token submission. Lint, formatting, and TypeScript/production build pass. The unchanged backend constraint/RPC were already remotely verified in Phase 2; no new remote writes or schema changes were needed here.
+
+Scope/limits: this identifies a browser profile on one origin, not a person. Clearing site storage, using another browser/profile/device, or switching origin creates a different identity. Initial cross-tab identity creation is serialized only where Web Locks is available. Real-browser refresh/two-tab/storage-permission checks remain manual in README.md. No results, charts, or other Phase 9 features were added.
 
 ---
 

@@ -1,7 +1,7 @@
 # Classroom Survey
 
 Phase 1 foundation: React, TypeScript, Vite, Tailwind CSS, and a basic landing page.
-Phase 2 database setup and remote role verification are complete. Phase 3 provides instructor authentication and protected routes. Phase 4 provides the survey dashboard. Phase 5 adds the survey editor and a locally tested atomic save RPC; its remote installation and database-role verification are user-confirmed. Phase 6 adds activation-to-presentation, QR PNG download, and closing. Phase 7 adds the public student form with user-confirmed remote status lookup and submission verification. Persistent duplicate protection, results, duplication, and deployment remain later work.
+Phase 2 database setup and remote role verification are complete. Phase 3 provides instructor authentication and protected routes. Phase 4 provides the survey dashboard. Phase 5 adds the survey editor and a locally tested atomic save RPC; its remote installation and database-role verification are user-confirmed. Phase 6 adds activation-to-presentation, QR PNG download, and closing. Phase 7 adds the public student form with user-confirmed remote status lookup and submission verification. Phase 8 adds persistent anonymous browser tokens and duplicate rejection. Results, duplication, and deployment remain later work.
 
 ## Local development
 
@@ -46,7 +46,7 @@ All `VITE_` values are exposed to the browser. Never use a secret key, service-r
 - `public/`: reserved for static assets.
 - `supabase/`: Phase 2 SQL, manual installation instructions, and local SQL tests.
 
-See `Classroom_Survey_Web_App_Specification.md`, `DATABASE.md`, `API.md`, `UI.md`, and `TODO.md` for requirements and implementation scope. The Phase 2 SQL and remote verifier have already run successfully; do not rerun the initial schema. Phase 5 remote Save Draft verification is complete; Phase 6 is implemented and tested; Phase 7 is implemented and verified; Phases 8–15 have not been started. Phase 16 is post-MVP and excluded.
+See `Classroom_Survey_Web_App_Specification.md`, `DATABASE.md`, `API.md`, `UI.md`, and `TODO.md` for requirements and implementation scope. The Phase 2 SQL and remote verifier have already run successfully; do not rerun the initial schema. Phase 5 remote Save Draft verification is complete; Phase 6 is implemented and tested; Phase 7 is implemented and verified; Phase 8 is implemented and tested; Phases 9–15 have not been started. Phase 16 is post-MVP and excluded.
 
 ## Authentication behavior and verification
 
@@ -137,7 +137,7 @@ The user confirmed successful execution of **`supabase/003_public_survey_status.
 
 The public route is `/s/:slug`, matching the API, UI specification, and QR generation. It loads only the active survey's title, description, ordered questions, and choices. A dedicated anonymous Supabase client never inherits an instructor session, so students need no accounts even when testing in an instructor's browser. Every question requires one choice. The existing database submission RPC validates and inserts all answers atomically; the UI never directly inserts response/answer rows or reads results.
 
-Phase 7 uses a cryptographically random request token in memory for the open page only, as required by the existing RPC. Retries reuse it so an ambiguous network failure cannot silently create another response from that page. No persistent token, localStorage/sessionStorage duplicate flag, or cross-refresh/browser duplicate protection is implemented; that remains Phase 8. A reload currently creates a new request token. The existing backend's duplicate-response error is shown safely if encountered. No results, charts, export, or future question types were added.
+Phase 8 now persists the anonymous token in localStorage and reuses it after refresh, across tabs, and for different surveys on the same origin/profile. The existing RPC rejects a repeated token for the same survey. No local submitted flag or response data is stored; database uniqueness is authoritative. Friendly duplicate handling and preserved answers on retry remain. No results, charts, export, or future question types were added.
 
 The 122-test suite includes student form/data-access/client-isolation tests plus all previous regressions. SQL verification tests anonymous reads, status privacy, stored submissions, and closure without committed fixtures. Real-device browser verification remains manual.
 
@@ -150,3 +150,19 @@ The 122-test suite includes student form/data-access/client-isolation tests plus
 7. With an Active disposable survey loaded, go offline, select answers, and submit. Confirm a friendly error and preserved selections. Restore connectivity and retry. If the first request may have reached the server, the existing RPC may return Already submitted rather than create a duplicate; the page must not report unconfirmed success.
 8. Check 320px/768px/desktop widths, 200% zoom, visible focus, readable text, full-width Submit, and radio-label tap targets. For a phone, generate the QR from an HTTPS or reachable LAN-origin page, not a computer-only localhost URL.
 9. Run `npm run build` and `npm run preview`; repeat the public route and submission smoke checks on the preview origin. Instructor refresh/logout, editor saving, dashboard actions, QR generation/download, and presentation must continue working.
+
+## Phase 8 duplicate submission protection and manual checks
+
+No new Supabase SQL or configuration is required. The existing `responses_unique_student_per_survey` constraint on `(survey_id, anonymous_token)` and atomic `submit_survey_response` RPC are reused. Local PostgreSQL and concurrency tests confirmed token persistence, one accepted concurrent same-token submission, duplicate rejection without extra responses/answers, and permission to use the same token on another survey.
+
+The browser creates an opaque cryptographic token on its first valid submission, stores it at `classroom-survey.anonymous-token.v1` in localStorage, and reuses it across refreshes, routes, tabs, and retries. Web Locks protect first-use initialization across tabs where supported. Without Web Locks, storage initialization uses a write/read-back check; the database still rejects duplicate submissions for any identical token. Storage exceptions, failed read-back, and malformed stored identities stop the submission and preserve answers. The app never silently rotates an existing invalid token or falls back to a temporary identity.
+
+This is browser-based protection, not proof of a person's identity. Storage clearing, a different browser/profile/device, or a different origin (including a different hostname, protocol, or port) produces a different identity. Reopening the same survey ID retains its duplicate scope; a new survey ID allows a response from the same token. No persistent success flag, student account, results read, or new schema is used. The 133-test suite includes the storage and UI integration tests. `supabase/tests/phase8.sql` adds rollback-only local database assertions; the existing `scripts/test-database-concurrency.mjs` was also rerun successfully. Live browser checks remain manual.
+
+1. Run `npm run dev`, create and activate a disposable survey as instructor, and open its public link. Answer all questions and submit. Confirm the success message and one stored response/answer set in Supabase.
+2. In browser DevTools → Application/Storage → Local Storage for this exact origin, confirm the `classroom-survey.anonymous-token.v1` key exists. Refresh, answer, and submit again. Expect Already submitted, no second response/answer set, and no change to the original answers.
+3. Open the same public URL in a second tab of the same browser/profile. Submit there and confirm duplicate rejection. Do not switch between localhost, LAN IP, or preview port during this check; they have separate origin storage.
+4. Activate a different disposable survey. Submit using the same browser/profile and origin; it should succeed with the existing token. Reactivate the original survey and confirm another attempt remains rejected.
+5. On an unsubmitted disposable survey, go offline after loading the form and submit. Confirm retained selections and a friendly error. Restore connectivity and retry. If the first request reached the server, expect Already submitted; otherwise expect success. Either way, only one response should exist for that token/survey pair.
+6. In a fresh browser profile, block site storage while allowing the survey page to load. Answer and submit. Confirm a storage-permission error, retained answers, and no submission RPC request. Re-enable storage and retry successfully. Browser settings vary; this behavior is also covered by automated storage-exception tests.
+7. Repeat the refresh, second-tab, and different-survey checks with `npm run build` and `npm run preview`, keeping the preview origin consistent. Recheck login/logout, survey editing, activation, QR presentation, and the public form. No Phase 9 results screen is expected.

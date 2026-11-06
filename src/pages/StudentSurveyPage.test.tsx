@@ -1,11 +1,12 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import StudentSurveyPage from './StudentSurveyPage';
 import {
   StudentSubmissionError,
   type StudentSurvey,
 } from '../lib/student-survey';
+import { ANONYMOUS_TOKEN_KEY } from '../lib/anonymous-token';
 
 const api = vi.hoisted(() => ({
   loadStudentSurvey: vi.fn(),
@@ -50,11 +51,13 @@ async function answer() {
   await userEvent.click(screen.getByRole('radio', { name: 'True' }));
 }
 beforeEach(() => {
+  localStorage.clear();
   api.loadStudentSurvey
     .mockReset()
     .mockResolvedValue({ kind: 'active', survey });
   api.submitStudentSurvey.mockReset().mockResolvedValue(undefined);
 });
+afterEach(() => vi.restoreAllMocks());
 
 it('loads a public mobile form with both question types and no login or navigation', async () => {
   show();
@@ -123,7 +126,7 @@ it('disables choices and submission during the request', async () => {
   expect(api.submitStudentSurvey).toHaveBeenCalledTimes(1);
   await act(async () => resolve());
 });
-it('preserves selections and the same in-memory token on a network retry', async () => {
+it('preserves selections and the same persistent token on a network retry', async () => {
   api.submitStudentSurvey
     .mockRejectedValueOnce(
       new StudentSubmissionError('network', 'Check your connection and retry.'),
@@ -137,8 +140,71 @@ it('preserves selections and the same in-memory token on a network retry', async
   );
   expect(screen.getByRole('radio', { name: 'A' })).toBeChecked();
   const token = api.submitStudentSurvey.mock.calls[0][2];
+  expect(localStorage.getItem(ANONYMOUS_TOKEN_KEY)).toBe(token);
   await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
   expect(api.submitStudentSurvey.mock.calls[1][2]).toBe(token);
+  expect(
+    await screen.findByText('Your response has been recorded.'),
+  ).toBeInTheDocument();
+});
+it('reuses the token after refresh and displays the server duplicate message', async () => {
+  const first = show();
+  await answer();
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  await screen.findByText('Your response has been recorded.');
+  const token = api.submitStudentSurvey.mock.calls[0][2];
+  first.unmount();
+  api.submitStudentSurvey.mockRejectedValueOnce(
+    new StudentSubmissionError('duplicate', 'duplicate'),
+  );
+  show();
+  await answer();
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(api.submitStudentSurvey.mock.calls[1][2]).toBe(token);
+  expect(
+    await screen.findByText(
+      'You have already submitted a response to this survey.',
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Submit' }),
+  ).not.toBeInTheDocument();
+});
+it('allows the same browser token to submit to another survey', async () => {
+  const first = show();
+  await answer();
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  await screen.findByText('Your response has been recorded.');
+  const token = api.submitStudentSurvey.mock.calls[0][2];
+  first.unmount();
+  api.loadStudentSurvey.mockResolvedValue({
+    kind: 'active',
+    survey: { ...survey, id: 'second-survey' },
+  });
+  render(<StudentSurveyPage slug="second-slug" />);
+  await answer();
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(api.submitStudentSurvey.mock.calls[1][0].id).toBe('second-survey');
+  expect(api.submitStudentSurvey.mock.calls[1][2]).toBe(token);
+  expect(
+    await screen.findByText('Your response has been recorded.'),
+  ).toBeInTheDocument();
+});
+it('does not submit with an ephemeral identity when local storage fails', async () => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('PRIVATE_STORAGE_DETAIL');
+  });
+  show();
+  await answer();
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'storage permissions',
+  );
+  expect(api.submitStudentSurvey).not.toHaveBeenCalled();
+  expect(screen.getByRole('radio', { name: 'A' })).toBeChecked();
+  expect(screen.queryByText(/PRIVATE_STORAGE_DETAIL/)).not.toBeInTheDocument();
+  vi.restoreAllMocks();
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
   expect(
     await screen.findByText('Your response has been recorded.'),
   ).toBeInTheDocument();

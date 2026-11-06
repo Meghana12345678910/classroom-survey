@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import {
   loadStudentSurvey,
-  newSubmissionRequestToken,
   StudentSubmissionError,
   submitStudentSurvey,
   validateStudentAnswers,
   type StudentSurveyResult,
 } from '../lib/student-survey';
+import {
+  AnonymousTokenError,
+  getAnonymousBrowserToken,
+} from '../lib/anonymous-token';
 
 export default function StudentSurveyPage({ slug }: { slug: string }) {
   const [result, setResult] = useState<StudentSurveyResult | null>(null);
@@ -19,9 +22,6 @@ export default function StudentSurveyPage({ slug }: { slug: string }) {
   const [finished, setFinished] = useState<'success' | 'duplicate' | null>(
     null,
   );
-  // Required by the existing RPC and reused for retries in this open page only.
-  // Persistent per-browser duplicate protection is intentionally Phase 8.
-  const [requestToken] = useState(newSubmissionRequestToken);
   const submitLock = useRef(false);
 
   useEffect(() => {
@@ -55,6 +55,7 @@ export default function StudentSurveyPage({ slug }: { slug: string }) {
     submitLock.current = true;
     setPending(true);
     try {
+      const requestToken = await getAnonymousBrowserToken();
       await submitStudentSurvey(result.survey, answers, requestToken);
       setFinished('success');
     } catch (failure) {
@@ -70,7 +71,8 @@ export default function StudentSurveyPage({ slug }: { slug: string }) {
         setFinished('duplicate');
       else
         setError(
-          failure instanceof StudentSubmissionError
+          failure instanceof StudentSubmissionError ||
+            failure instanceof AnonymousTokenError
             ? failure.message
             : 'Unable to submit your response. Please try again. Your answers are still here.',
         );
