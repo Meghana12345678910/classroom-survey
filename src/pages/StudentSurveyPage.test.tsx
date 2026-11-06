@@ -68,7 +68,11 @@ it('loads a public mobile form with both question types and no login or navigati
   expect(screen.getByText(survey.description!)).toBeInTheDocument();
   expect(screen.getAllByRole('group')).toHaveLength(2);
   expect(screen.getAllByRole('radio')).toHaveLength(4);
-  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  expect(
+    screen.getByRole('link', { name: 'Skip to main content' }),
+  ).toHaveAttribute('href', '#main-content');
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
   expect(api.loadStudentSurvey).toHaveBeenCalledWith('public-slug');
 });
@@ -279,4 +283,21 @@ it('does not expose unexpected raw submission errors', async () => {
     'Unable to submit your response',
   );
   expect(screen.queryByText(/PRIVATE_RAW_DATA/)).not.toBeInTheDocument();
+});
+
+it('supports keyboard selection and submission without student navigation', async () => {
+  show();
+  await screen.findByRole('radio', { name: 'A' });
+  const user = userEvent.setup();
+  screen.getByRole('radio', { name: 'A' }).focus();
+  await user.keyboard(' ');
+  expect(screen.getByRole('radio', { name: 'A' })).toBeChecked();
+  screen.getByRole('radio', { name: 'True' }).focus();
+  await user.keyboard(' ');
+  expect(screen.getByRole('radio', { name: 'True' })).toBeChecked();
+  screen.getByRole('button', { name: 'Submit' }).focus();
+  await user.keyboard('{Enter}');
+  expect(
+    await screen.findByRole('heading', { name: 'Thank you!' }),
+  ).toBeInTheDocument();
 });

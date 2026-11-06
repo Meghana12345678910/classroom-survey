@@ -1,3 +1,4 @@
+import PageLayout from '../components/PageLayout';
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
@@ -12,9 +13,9 @@ import {
 import { changeSurveyStatus } from '../lib/surveys';
 
 const inputStyle =
-  'mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2';
+  'mt-2 min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2';
 const buttonStyle =
-  'min-h-11 rounded-lg border border-slate-400 bg-white px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'min-h-11 rounded-lg border border-slate-500 bg-white px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 function move<T>(items: T[], index: number, delta: number): T[] {
   const result = [...items];
@@ -148,7 +149,7 @@ export default function SurveyEditorPage({ surveyId }: { surveyId?: string }) {
   }
 
   return (
-    <main className="min-h-svh bg-slate-50 px-6 py-10 text-slate-900">
+    <PageLayout className="min-h-svh bg-slate-50 px-6 py-10 text-slate-900">
       <div className="mx-auto max-w-3xl">
         <Link
           to="/dashboard"
@@ -495,6 +496,6 @@ export default function SurveyEditorPage({ surveyId }: { surveyId?: string }) {
           </>
         )}
       </div>
-    </main>
+    </PageLayout>
   );
 }

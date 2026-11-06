@@ -119,3 +119,44 @@ it('sanitizes loader failures', async () => {
     'Unable to load the survey. Check your connection and try again.',
   );
 });
+
+it('saves prepared copies through the real draft serializer without copying results or source identity', async () => {
+  const { prepareSurveyCopy, createSurveyCopy } =
+    await import('./survey-duplication');
+  const source = validDraft();
+  api.from.mockImplementation((table) =>
+    table === 'surveys'
+      ? api
+      : {
+          select: () => ({ eq: async () => ({ count: 23, error: null }) }),
+        },
+  );
+  api.single.mockResolvedValue({
+    data: {
+      ...source,
+      status: 'archived',
+      public_slug: 'old-public',
+      questions: source.questions.map((q) => ({
+        ...q,
+        position: 1,
+        choices: q.choices.map((c, i) => ({ ...c, position: i })),
+      })),
+    },
+    error: null,
+  });
+  const copy = await prepareSurveyCopy(source.id);
+  api.rpc.mockResolvedValue({
+    data: { id: copy.id, updated_at: 'now' },
+    error: null,
+  });
+  expect(await createSurveyCopy(copy)).toBe(copy.id);
+  const [name, payload] = api.rpc.mock.calls[0];
+  expect(name).toBe('save_survey_draft');
+  expect(payload.p_survey_id).not.toBe(source.id);
+  expect(payload.p_title).toBe('Copy of  Title');
+  expect(payload.p_expected_updated_at).toBeNull();
+  expect(payload).not.toHaveProperty('responses');
+  expect(payload).not.toHaveProperty('public_slug');
+  expect(payload.p_questions[0].id).not.toBe(source.questions[0].id);
+  expect(api.rpc).toHaveBeenCalledOnce();
+});

@@ -1,8 +1,9 @@
+import PageLayout from '../components/PageLayout';
 import { Link } from 'react-router';
 
 export default function LandingPage() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-slate-50 px-6 py-12 text-slate-900">
+    <PageLayout className="flex min-h-svh items-center justify-center bg-slate-50 px-6 py-12 text-slate-900">
       <section
         aria-labelledby="page-title"
         className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm sm:px-12"
@@ -23,6 +24,6 @@ export default function LandingPage() {
           Instructor Login
         </Link>
       </section>
-    </main>
+    </PageLayout>
   );
 }

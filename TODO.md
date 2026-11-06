@@ -12,7 +12,7 @@ Phase 1 now includes a React + TypeScript + Vite application, required dependenc
 
 Verified: TypeScript checks, ESLint with zero warnings, Prettier checks, production build, installed dependency validation, and local HTTP checks for production HTML/JavaScript/CSS. Tailwind utility compilation and the two empty environment variables were also verified. The final dependency installation reported zero vulnerabilities. Browser visual and accessibility checks remain manual; see README.md.
 
-Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phase 7 verification is recorded below. Phase 8 verification is recorded below. Phase 9 verification is recorded below. Phase 11 CSV export is complete with automated tests and a verified desktop Excel import; live browser download checks remain manual. Phases 12 through 15 have not been started.
+Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phase 7 verification is recorded below. Phase 8 verification is recorded below. Phase 9 verification is recorded below. Phase 11 CSV export is complete with automated tests and a verified desktop Excel import; live browser download checks remain manual. Phase 12 duplication is implemented and verified with automated tests; live instructor browser checks remain manual. Phase 13 UI polish is implemented and covered by automated checks; real-browser, screen-reader, and projector checks remain manual. Phases 14 and 15 have not been started.
 
 ---
 
@@ -209,7 +209,7 @@ Verified implementation: protected, lazy-loaded `/surveys/:id/results` uses the 
 
 Verification: 23 new automated cases pass, including actual Recharts SVG rendering, results payload validation, counts/percentages, zero and missing data, unanswered/unavailable states, manual refresh, retry, navigation, and stale-data removal on refresh failure. Full suite: 156 passed. Lint, formatting, and TypeScript/production build pass. Local PostgreSQL tests in `supabase/verify_phase9.sql` verify aggregation/rounding, zero denominators, ordering, empty questions/choices, missing/null choices, safe payloads, anonymous denial, anonymous-Auth-user denial, and caller RLS preservation; fixtures roll back.
 
-The user confirmed successful remote execution of `supabase/004_survey_results.sql` followed by `supabase/verify_phase9.sql`. A separate `node scripts/verify-results-remote.mjs` check passed against the configured app project, confirming anonymous access is denied without reading results or writing data. Tables, RLS policies, and prior functions are unchanged. No further Supabase steps are required for Phase 9. Live instructor browser/chart/refresh checks remain manual in README.md. Phase 10 verification is recorded below; Phase 11 verification is recorded below; Phase 12 and later checklist items remain unchecked.
+The user confirmed successful remote execution of `supabase/004_survey_results.sql` followed by `supabase/verify_phase9.sql`. A separate `node scripts/verify-results-remote.mjs` check passed against the configured app project, confirming anonymous access is denied without reading results or writing data. Tables, RLS policies, and prior functions are unchanged. No further Supabase steps are required for Phase 9. Live instructor browser/chart/refresh checks remain manual in README.md. Phase 10 verification is recorded below; Phase 11 verification is recorded below; Phase 12 verification is recorded below; Phase 13 verification is recorded below; Phase 14 and later checklist items remain unchecked.
 
 ---
 
@@ -239,32 +239,44 @@ Verification: eight added automated cases pass; the full suite passes 164 tests.
 
 Verified implementation: the protected results page provides Export CSV with pending/error/retry behavior and browser download cleanup. Authenticated permanent instructors read only the selected survey through existing RLS. Explicit field lists exclude anonymous tokens. All question, choice, response, and answer reads are paginated, including when a server returns less than the requested page size. The CSV has survey metadata columns, response IDs, original submission timestamps, ordered question-text headers, one row per response, selected choice text, and distinct unanswered/unavailable labels. Empty surveys produce headers only. UTF-8 BOM, CRLF records, quoted/escaped fields, and formula-prefix neutralization support spreadsheet imports.
 
-Verification: 20 added automated cases; full suite 184 passed. Tests cover Unicode, commas/quotes/newlines, malicious formula prefixes, pagination, authentication rejection, safe failures without partial downloads, UI pending/retry/unmount behavior, and object URL cleanup. Lint, formatting, and production build pass. No packages, SQL migrations, Supabase configuration changes, or remote writes were required. Desktop Excel verification now passes through its normal CSV open path using synthetic exports from the actual serializer. It checks row/column counts, metadata, timestamps, Unicode, quotes, multiline cells, True/False answers, unanswered labels, literal formula-like headers/answers, and header-only empty exports. The repeatable check is `node scripts/verify-csv-excel.mjs` (Windows with Excel installed); temporary fixtures are removed and workbooks closed without saving. The legacy Excel OpenText path split multiline fields incorrectly; normal CSV opening passed without application changes. LibreOffice and live browser download checks remain unverified. All seven Phase 11 items are checked; this does not claim every spreadsheet importer was tested. See README.md. The fixed timestamp cutoff excludes newly arriving submissions, but multiple direct reads are not a database snapshot; close a survey before exporting final totals and avoid concurrent deletion/editing. Phase 12 has not begun.
+Verification: 20 added automated cases; full suite 184 passed. Tests cover Unicode, commas/quotes/newlines, malicious formula prefixes, pagination, authentication rejection, safe failures without partial downloads, UI pending/retry/unmount behavior, and object URL cleanup. Lint, formatting, and production build pass. No packages, SQL migrations, Supabase configuration changes, or remote writes were required. Desktop Excel verification now passes through its normal CSV open path using synthetic exports from the actual serializer. It checks row/column counts, metadata, timestamps, Unicode, quotes, multiline cells, True/False answers, unanswered labels, literal formula-like headers/answers, and header-only empty exports. The repeatable check is `node scripts/verify-csv-excel.mjs` (Windows with Excel installed); temporary fixtures are removed and workbooks closed without saving. The legacy Excel OpenText path split multiline fields incorrectly; normal CSV opening passed without application changes. LibreOffice and live browser download checks remain unverified. All seven Phase 11 items are checked; this does not claim every spreadsheet importer was tested. See README.md. The fixed timestamp cutoff excludes newly arriving submissions, but multiple direct reads are not a database snapshot; close a survey before exporting final totals and avoid concurrent deletion/editing. Phase 12 verification is recorded below.
 
 ---
 
 # Phase 12 — Survey Duplication
 
-- [ ] Duplicate survey title and description.
-- [ ] Duplicate questions.
-- [ ] Duplicate answer choices.
-- [ ] Create the copy in Draft state.
-- [ ] Add "Copy of ..." naming.
-- [ ] Redirect to the editor after duplication.
+- [x] Duplicate survey title and description.
+- [x] Duplicate questions.
+- [x] Duplicate answer choices.
+- [x] Create the copy in Draft state.
+- [x] Add "Copy of ..." naming.
+- [x] Redirect to the editor after duplication.
+
+Verified implementation: existing dashboard Duplicate links open protected, lazy-loaded `/surveys/:id/duplicate`. Opening or refreshing only loads a preview; Create Draft Copy explicitly writes and then redirects to the persisted copy editor with replacement navigation. Metadata and ordered Multiple Choice/True-False questions/choices are copied under fresh UUIDs with Copy of naming. Source status, slug, timestamps, responses, and answers are not copied. All four source statuses are supported, including surveys with responses. Existing Save Draft validation blocks incomplete legacy content instead of persisting a partial copy.
+
+The installed Phase 5 `save_survey_draft` RPC atomically creates the Draft without modifying the source or activating it. Retries retain the same new identity; if a save response was lost, recovery reads that identity and accepts only matching Draft content with zero responses. Errors remain safe and retryable; unmounting suppresses late navigation. No schema, grants, packages, secrets, or new remote SQL are needed.
+
+Verification: 18 added cases; full suite 202 passed. Tests cover all source statuses, fresh IDs/order/metadata, no lifecycle or response copying, the actual Save Draft serializer through a mocked Supabase boundary, lost-response recovery and mismatches, pending/error/retry behavior, preview without writes, incomplete content, navigation, and signed-out route protection. Lint, formatting, and production build pass. These tests do not claim a live instructor account was used to create remote copies; exact browser checks remain in README.md. All six Phase 12 items are checked. Phase 13 verification is recorded below.
 
 ---
 
 # Phase 13 — UI Polish
 
-- [ ] Add consistent page layouts.
-- [ ] Improve mobile responsiveness.
-- [ ] Add loading states.
-- [ ] Add empty states.
-- [ ] Add error messages.
-- [ ] Add confirmation dialogs for destructive actions.
-- [ ] Improve QR-code presentation for classroom projection.
-- [ ] Test accessibility and keyboard navigation.
-- [ ] Improve color contrast.
+- [x] Add consistent page layouts.
+- [x] Improve mobile responsiveness.
+- [x] Add loading states.
+- [x] Add empty states.
+- [x] Add error messages.
+- [x] Add confirmation dialogs for destructive actions.
+- [x] Improve QR-code presentation for classroom projection.
+- [x] Test accessibility and keyboard navigation.
+- [x] Improve color contrast.
+
+Verified implementation: shared PageLayout across all pages, auth restoration/errors, unavailable routes, and lazy-route loading provides consistent main landmarks, a keyboard skip link, long-text wrapping, and responsive spacing. Existing page-specific widths and minimal public-student UI are retained. Small-screen padding, constrained controls, darker control borders, visible focus, and consistent high-contrast error callouts improve usability. Existing loading/empty/error states and native destructive confirmation dialogs are retained and covered by regression tests, including response-aware Delete warnings and Archive preservation.
+
+Present Survey adds an explicit keyboard-operable Projection mode toggle. It emphasizes the existing black-on-white QR, readable URL and response count, constrains the QR to viewport/container bounds, and hides management/navigation controls until exiting. No fullscreen permission, polling, Realtime, or database changes are introduced.
+
+Verification: eight added automated cases; full suite 210 passed. Keyboard tests exercise skip-to-main focus, subsequent tab navigation, radio selection/submission, and projection entry/exit. Stylesheet checks verify contrast ratios for body/error text and focus indicators, plus responsive QR/skip styling. Existing frontend regressions cover loading/empty/error states and destructive confirmation/cancellation. Lint, formatting, and production build pass. These checks establish the tested implementation, not comprehensive WCAG compliance: real-browser reflow/zoom, native dialog keyboard behavior, screen-reader announcements, and actual projector/phone scans remain manual in README.md. All nine Phase 13 items are checked at this documented verification scope. Phase 14 has not begun.
 
 ---
 

@@ -1,3 +1,4 @@
+import PageLayout from '../components/PageLayout';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import ResultsChart from '../components/ResultsChart';
@@ -69,7 +70,7 @@ export default function ResultsPage({ surveyId }: { surveyId: string }) {
     setRevision((value) => value + 1);
   }
   return (
-    <main className="min-h-svh bg-slate-50 px-4 py-10 text-slate-950 sm:px-6">
+    <PageLayout className="min-h-svh bg-slate-50 px-4 py-10 text-slate-950 sm:px-6">
       <div className="mx-auto max-w-4xl">
         <Link to="/dashboard" className="inline-block min-h-11 py-3 underline">
           Back to Dashboard
@@ -82,7 +83,7 @@ export default function ResultsPage({ surveyId }: { surveyId: string }) {
             type="button"
             disabled={loading || exporting}
             onClick={refresh}
-            className="min-h-11 rounded-lg border border-slate-400 bg-white px-5 py-3 font-medium disabled:opacity-50"
+            className="min-h-11 rounded-lg border border-slate-500 bg-white px-5 py-3 font-medium disabled:opacity-50"
           >
             {loading ? 'Loading results…' : 'Refresh Results'}
           </button>
@@ -90,14 +91,14 @@ export default function ResultsPage({ surveyId }: { surveyId: string }) {
             type="button"
             disabled={loading || !data || exporting}
             onClick={() => void exportCsv()}
-            className="min-h-11 rounded-lg border border-slate-400 bg-white px-5 py-3 font-medium disabled:opacity-50"
+            className="min-h-11 rounded-lg border border-slate-500 bg-white px-5 py-3 font-medium disabled:opacity-50"
           >
             {exporting ? 'Exporting CSV…' : 'Export CSV'}
           </button>
           {data?.status === 'active' && (
             <Link
               to={`/surveys/${encodeURIComponent(surveyId)}/present`}
-              className="inline-flex min-h-11 items-center rounded-lg border border-slate-400 bg-white px-5 py-3"
+              className="inline-flex min-h-11 items-center rounded-lg border border-slate-500 bg-white px-5 py-3"
             >
               Present QR
             </Link>
@@ -228,6 +229,6 @@ export default function ResultsPage({ surveyId }: { surveyId: string }) {
           </>
         ) : null}
       </div>
-    </main>
+    </PageLayout>
   );
 }

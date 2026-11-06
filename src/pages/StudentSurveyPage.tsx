@@ -1,3 +1,4 @@
+import PageLayout from '../components/PageLayout';
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import {
   loadStudentSurvey,
@@ -83,7 +84,7 @@ export default function StudentSurveyPage({ slug }: { slug: string }) {
   }
 
   return (
-    <main className="min-h-svh bg-slate-50 px-4 py-8 text-slate-950 sm:px-6">
+    <PageLayout className="min-h-svh bg-slate-50 px-4 py-8 text-slate-950 sm:px-6">
       <div className="mx-auto max-w-2xl">
         {finished === 'success' ? (
           <section role="status" className="rounded-xl bg-white p-8">
@@ -99,7 +100,7 @@ export default function StudentSurveyPage({ slug }: { slug: string }) {
             <p role="alert">{loadError}</p>
             <button
               type="button"
-              className="mt-4 min-h-11 rounded-lg border border-slate-400 px-5 py-3"
+              className="mt-4 min-h-11 rounded-lg border border-slate-500 px-5 py-3"
               onClick={() => {
                 setLoadError(null);
                 setReload((value) => value + 1);
@@ -207,6 +208,6 @@ export default function StudentSurveyPage({ slug }: { slug: string }) {
           </>
         )}
       </div>
-    </main>
+    </PageLayout>
   );
 }

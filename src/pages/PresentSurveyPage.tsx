@@ -1,3 +1,4 @@
+import PageLayout from '../components/PageLayout';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -15,7 +16,7 @@ interface Presentation {
   qrError: string | null;
 }
 const buttonStyle =
-  'inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-400 bg-white px-5 py-3 font-medium disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-500 bg-white px-5 py-3 font-medium disabled:cursor-not-allowed disabled:opacity-50';
 
 export default function PresentSurveyPage({ surveyId }: { surveyId: string }) {
   const [data, setData] = useState<Presentation | null>(null);
@@ -23,6 +24,7 @@ export default function PresentSurveyPage({ surveyId }: { surveyId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const [reload, setReload] = useState(0);
+  const [projection, setProjection] = useState(false);
   const actionLock = useRef(false);
 
   useEffect(() => {
@@ -105,7 +107,9 @@ export default function PresentSurveyPage({ surveyId }: { surveyId: string }) {
   }
 
   return (
-    <main className="min-h-svh bg-white px-6 py-10 text-center text-slate-950">
+    <PageLayout
+      className={`min-h-svh bg-white px-6 py-10 text-center text-slate-950 ${projection ? 'projection-mode' : ''}`}
+    >
       <div className="mx-auto max-w-5xl">
         {loading ? (
           <p role="status">Loading presentation…</p>
@@ -122,7 +126,7 @@ export default function PresentSurveyPage({ surveyId }: { surveyId: string }) {
                     alt={`QR code to answer ${data.survey.title}`}
                     width={1024}
                     height={1024}
-                    className="mx-auto mt-8 h-auto w-full max-w-lg"
+                    className="presentation-qr mx-auto mt-8"
                   />
                 )}
                 {data.url && (
@@ -149,7 +153,20 @@ export default function PresentSurveyPage({ surveyId }: { surveyId: string }) {
             <p className="mt-6 text-2xl font-medium" aria-live="polite">
               Responses: {data.responseCount}
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {data.survey.status === 'active' && (
+              <button
+                type="button"
+                aria-pressed={projection}
+                className={`${buttonStyle} mt-6`}
+                onClick={() => setProjection((value) => !value)}
+              >
+                {projection ? 'Exit projection mode' : 'Projection mode'}
+              </button>
+            )}
+            <div
+              hidden={projection && data.survey.status === 'active'}
+              className="mt-8 flex flex-wrap justify-center gap-3"
+            >
               <button
                 type="button"
                 className={buttonStyle}
@@ -204,11 +221,12 @@ export default function PresentSurveyPage({ surveyId }: { surveyId: string }) {
         )}
         <Link
           to="/dashboard"
+          hidden={projection && data?.survey.status === 'active'}
           className="mt-8 inline-block min-h-11 py-3 underline"
         >
           Back to Dashboard
         </Link>
       </div>
-    </main>
+    </PageLayout>
   );
 }

@@ -316,3 +316,14 @@ describe('Phase 3 instructor authentication', () => {
     await waitFor(() => expect(auth.unsubscribe).toHaveBeenCalledTimes(1));
   });
 });
+
+it('redirects signed-out users away from the duplication route', async () => {
+  auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+  renderRoute('/surveys/source/duplicate');
+  expect(
+    await screen.findByRole('heading', { name: 'Instructor Login' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: 'Duplicate Survey' }),
+  ).not.toBeInTheDocument();
+});

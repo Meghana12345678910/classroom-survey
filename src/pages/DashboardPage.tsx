@@ -1,3 +1,4 @@
+import PageLayout from '../components/PageLayout';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../auth/useAuth';
@@ -167,7 +168,7 @@ export default function DashboardPage() {
     );
   });
   return (
-    <main className="min-h-svh bg-slate-50 px-6 py-12 text-slate-900">
+    <PageLayout className="min-h-svh bg-slate-50 px-6 py-12 text-slate-900">
       <div className="mx-auto max-w-5xl">
         <p className="text-sm font-medium text-slate-600">Classroom Survey</p>
         <h1 className="mt-2 text-3xl font-semibold">Dashboard</h1>
@@ -180,7 +181,7 @@ export default function DashboardPage() {
           onClick={(event) => {
             if (pending) event.preventDefault();
           }}
-          className="mr-3 mt-6 inline-flex min-h-11 items-center rounded-lg border border-slate-400 bg-white px-6 py-3 font-semibold"
+          className="mr-3 mt-6 inline-flex min-h-11 items-center rounded-lg border border-slate-500 bg-white px-6 py-3 font-semibold"
         >
           New Survey
         </Link>
@@ -217,7 +218,7 @@ export default function DashboardPage() {
               value={search}
               disabled={pending}
               onChange={(event) => setSearch(event.target.value)}
-              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2"
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2"
             />
           </div>
           <div>
@@ -231,7 +232,7 @@ export default function DashboardPage() {
               onChange={(event) =>
                 setStatus(event.target.value as SurveyStatus | 'all')
               }
-              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2"
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2"
             >
               <option value="all">All</option>
               {Object.entries(statusLabels).map(([value, label]) => (
@@ -259,7 +260,7 @@ export default function DashboardPage() {
               aria-describedby="history-help"
               disabled={pending}
               onChange={(event) => setDateFrom(event.target.value)}
-              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2"
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2"
             />
           </div>
           <div>
@@ -276,7 +277,7 @@ export default function DashboardPage() {
               aria-invalid={invalidRange}
               disabled={pending}
               onChange={(event) => setDateThrough(event.target.value)}
-              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2"
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2"
             />
           </div>
         </div>
@@ -326,6 +327,6 @@ export default function DashboardPage() {
           </section>
         )}
       </div>
-    </main>
+    </PageLayout>
   );
 }

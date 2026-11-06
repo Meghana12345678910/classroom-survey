@@ -178,3 +178,42 @@ it('hides the QR if refresh discovers the survey was closed elsewhere', async ()
   ).toBeInTheDocument();
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
 });
+
+it('toggles projection mode with the keyboard while preserving the QR, URL, and count', async () => {
+  show();
+  await screen.findByRole('img');
+  const toggle = screen.getByRole('button', { name: 'Projection mode' });
+  toggle.focus();
+  await userEvent.keyboard('{Enter}');
+  expect(
+    screen.getByRole('button', { name: 'Exit projection mode' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('main')).toHaveClass('projection-mode');
+  expect(screen.getByRole('img')).toBeVisible();
+  expect(screen.getByText('Responses: 42')).toBeVisible();
+  expect(
+    screen.getByRole('link', {
+      name: `${window.location.origin}/s/public-slug`,
+    }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Close Survey' }),
+  ).not.toBeInTheDocument();
+  await userEvent.keyboard(' ');
+  expect(
+    screen.getByRole('button', { name: 'Projection mode' }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByRole('button', { name: 'Close Survey' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Back to Dashboard' })).toBeVisible();
+});
+it('does not offer projection controls for closed surveys', async () => {
+  api.loadPresentation.mockResolvedValue({
+    survey: { ...survey, status: 'closed' },
+    responseCount: 42,
+  });
+  show();
+  await screen.findByText('Responses: 42');
+  expect(
+    screen.queryByRole('button', { name: 'Projection mode' }),
+  ).not.toBeInTheDocument();
+});

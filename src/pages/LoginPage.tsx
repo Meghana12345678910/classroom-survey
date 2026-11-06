@@ -1,3 +1,4 @@
+import PageLayout from '../components/PageLayout';
 import { useState, type SubmitEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../auth/useAuth';
@@ -11,9 +12,9 @@ export default function LoginPage() {
 
   if (loading)
     return (
-      <main className="p-8" role="status">
-        Restoring session…
-      </main>
+      <PageLayout className="bg-slate-50 p-8 text-slate-900">
+        <p role="status">Restoring session…</p>
+      </PageLayout>
     );
   if (session) return <Navigate to="/dashboard" replace />;
 
@@ -37,7 +38,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-slate-50 px-6 py-12 text-slate-900">
+    <PageLayout className="flex min-h-svh items-center justify-center bg-slate-50 px-6 py-12 text-slate-900">
       <section
         aria-labelledby="login-title"
         className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
@@ -62,7 +63,7 @@ export default function LoginPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               disabled={pending}
-              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2"
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-500 px-3 py-2"
             />
           </div>
           <div>
@@ -78,7 +79,7 @@ export default function LoginPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               disabled={pending}
-              className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2"
+              className="mt-2 min-h-11 w-full rounded-lg border border-slate-500 px-3 py-2"
             />
           </div>
           {(error || sessionError) && (
@@ -104,6 +105,6 @@ export default function LoginPage() {
           </button>
         </form>
       </section>
-    </main>
+    </PageLayout>
   );
 }

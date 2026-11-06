@@ -5,10 +5,93 @@
     margin: 0;
     min-width: 320px;
     font-family: ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.6;
+    background: #f8fafc;
+    color: #0f172a;
   }
 
   :focus-visible {
     outline: 3px solid #1d4ed8;
     outline-offset: 4px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+    accent-color: #1d4ed8;
+  }
+}
+
+@layer components {
+  .page-layout {
+    width: 100%;
+    min-height: 100svh;
+    overflow-wrap: anywhere;
+  }
+
+  .page-layout > div,
+  .page-layout > section {
+    min-width: 0;
+  }
+
+  .page-layout p[role='alert'] {
+    border-inline-start: 4px solid #991b1b;
+    background: #fef2f2;
+    color: #991b1b;
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 50;
+    transform: translateY(-200%);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: #0f172a;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  .presentation-qr {
+    width: min(100%, 32rem);
+    height: auto;
+    background: #fff;
+  }
+
+  .projection-mode .presentation-qr {
+    width: min(100%, 65svh, 48rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .page-layout {
+    padding-inline: 1rem;
+  }
+  .page-layout > section {
+    padding-inline: 1.25rem;
   }
 }
