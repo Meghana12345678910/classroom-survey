@@ -87,3 +87,12 @@ it('maps a missing survey without leaking a database error', async () => {
     'Survey not found.',
   );
 });
+
+it.each(['https://classroom-survey.pages.dev', 'https://surveys.example.edu'])(
+  'uses a representative production origin for QR and public links: %s',
+  (origin) => {
+    expect(publicSurveyUrl('non-sequential-slug', origin)).toBe(
+      `${origin}/s/non-sequential-slug`,
+    );
+  },
+);

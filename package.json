@@ -10,7 +10,7 @@
     "test": "vitest run",
     "dev": "vite",
     "verify:supabase": "node scripts/verify-supabase.mjs",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/verify-pages-env.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -b --pretty false",

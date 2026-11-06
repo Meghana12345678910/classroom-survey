@@ -1,0 +1,5 @@
+# React Router deep links. Leave asset requests untouched.
+/login /index.html 200
+/dashboard /index.html 200
+/surveys/* /index.html 200
+/s/* /index.html 200
