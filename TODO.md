@@ -4,7 +4,7 @@
 
 This roadmap breaks the implementation into small, testable phases ordered from foundational work to advanced features.
 
-Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phase 3 authentication is implemented and covered by automated tests; live instructor-account browser checks remain manual. Phase 4 has not been started.
+Phases 1 through 15 define the MVP workflow. Phases 1 and 2 are complete. Phases 3 and 4 are implemented and covered by automated tests; live instructor-account browser checks remain manual. Phase 5 is complete, with local automated tests and user-confirmed remote Save Draft verification. Phase 6 is implemented and tested; live presentation browser checks remain manual. Phase 7 has not been started.
 
 ## Verified implementation status
 
@@ -12,7 +12,7 @@ Phase 1 now includes a React + TypeScript + Vite application, required dependenc
 
 Verified: TypeScript checks, ESLint with zero warnings, Prettier checks, production build, installed dependency validation, and local HTTP checks for production HTML/JavaScript/CSS. Tailwind utility compilation and the two empty environment variables were also verified. The final dependency installation reported zero vulnerabilities. Browser visual and accessibility checks remain manual; see README.md.
 
-Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phases 4 through 15 remain pending; deployment has not been added.
+Phase 2 includes a lazy Supabase client, credential-safe checks, `supabase/001_initial_schema.sql`, and local PostgreSQL integration/concurrency tests. The user confirmed successful execution of both the initial SQL and the entire `supabase/verify_phase2.sql` in Supabase SQL Editor. The remote verifier's final PASS establishes active-survey reads, denied result reads, valid atomic submissions, rejected duplicates and invalid questions/choices, instructor database CRUD access, and one-active-survey enforcement under database roles. Its ROLLBACK completed before the final PASS, so fixture data and lifecycle changes were not committed. Earlier anonymous API checks independently confirmed result-read and lifecycle-execution denials. No environment values were displayed. Database-role verification does not verify actual instructor sign-in or Auth account settings; those are separate from Phase 2 database behavior. Phase 3 implementation and verification limits are recorded below. Phase 5 save RPC deployment and remote verification are confirmed. Phase 6 verification is recorded below. Phases 7 through 15 have not been started.
 
 ---
 
@@ -78,62 +78,76 @@ Evidence: `node scripts/verify-phase2-remote.mjs` previously passed eight remote
 
 Verified implementation: 20 Vitest/Testing Library tests cover real UI/provider/route integration with a mocked Supabase Auth boundary. They verify email/password login wiring, required fields, friendly errors without raw SDK details, loading controls, logout success/failure, restoration on direct load, auth-event updates, stale-session race prevention, anonymous-account rejection, listener cleanup, public-route access, and instructor identity. Supabase client persistence and automatic token refresh are explicitly configured. Lint, formatting, and TypeScript/production build pass.
 
-Verification limit: a real instructor account has not been used in automated or manual browser tests by the agent. Confirm account setup/Auth restrictions and run the exact login, refresh, cross-tab logout, keyboard/mobile, and production-preview checks in README.md. These implementation checkboxes do not claim live sign-in was verified. The dashboard is only an identity/logout shell; survey data, management controls, and the Phase 4 dashboard layout remain unimplemented. Students are not required to authenticate; their survey UI remains Phase 7.
+Verification limit: a real instructor account has not been used in automated or manual browser tests by the agent. Confirm account setup/Auth restrictions and run the exact login, refresh, cross-tab logout, keyboard/mobile, and production-preview checks in README.md. These implementation checkboxes do not claim live sign-in was verified. Phase 3 originally provided only the identity/logout shell; Phase 4 dashboard additions are recorded below. Students are not required to authenticate; their survey UI remains Phase 7.
 
 ---
 
 # Phase 4 — Instructor Dashboard
 
-- [ ] Create the dashboard layout.
-- [ ] Load surveys from Supabase.
-- [ ] Display survey title, status, and creation date.
-- [ ] Add status badges for Draft, Active, Closed, and Archived.
-- [ ] Add a New Survey button.
-- [ ] Add Edit action.
-- [ ] Add Duplicate action.
-- [ ] Add Delete action.
-- [ ] Add Archive action.
-- [ ] Add View Results action.
-- [ ] Add Activate action.
-- [ ] Add Close action.
-- [ ] Add search by survey title.
-- [ ] Add filtering by status.
+- [x] Create the dashboard layout.
+- [x] Load surveys from Supabase.
+- [x] Display survey title, status, and creation date.
+- [x] Add status badges for Draft, Active, Closed, and Archived.
+- [x] Add a New Survey button.
+- [x] Add Edit action.
+- [x] Add Duplicate action.
+- [x] Add Delete action.
+- [x] Add Archive action.
+- [x] Add View Results action.
+- [x] Add Activate action.
+- [x] Add Close action.
+- [x] Add search by survey title.
+- [x] Add filtering by status.
+
+Verified scope: New/Edit/Duplicate/View Results are dashboard navigation actions to reserved routes only; editor, actual cloning, and results screens remain later phases. Delete/Archive execute against the existing schema with confirmation, response-aware deletion warnings, and checked mutation results. Activate/Close call the existing Phase 2 RPCs; no QR/presentation workflow was added. Loads and successful mutations show clear state and reload survey data; search and status filters combine and remain selected. No SQL or Supabase configuration changes were made.
+
+Verification: 27 new dashboard/data-access tests plus 20 existing authentication tests pass (47 total). Tests cover loading/retry/empty states, titles/dates/badges, search/filter combinations, navigation targets, confirmations and cancellation, response-count safety, mutation pending/error behavior, refresh after activation, and Supabase query/RPC wiring without raw error exposure. Authentication regression tests remain passing. Lint and TypeScript/production build pass. These checks mock the API boundary; real instructor browser reads/mutations remain manual in README.md. No later-phase checklist items are checked.
 
 ---
 
 # Phase 5 — Survey Editor
 
-- [ ] Create a survey editor page.
-- [ ] Add survey title field.
-- [ ] Add optional description field.
-- [ ] Add questions dynamically.
-- [ ] Support Multiple Choice questions.
-- [ ] Support True / False questions.
-- [ ] Add answer choices dynamically.
-- [ ] Reorder questions.
-- [ ] Reorder choices.
-- [ ] Delete questions.
-- [ ] Delete choices.
-- [ ] Validate required fields.
-- [ ] Save a survey as Draft.
-- [ ] Load an existing survey for editing.
-- [ ] Prevent editing an active survey unless it is first closed.
+- [x] Create a survey editor page.
+- [x] Add survey title field.
+- [x] Add optional description field.
+- [x] Add questions dynamically.
+- [x] Support Multiple Choice questions.
+- [x] Support True / False questions.
+- [x] Add answer choices dynamically.
+- [x] Reorder questions.
+- [x] Reorder choices.
+- [x] Delete questions.
+- [x] Delete choices.
+- [x] Validate required fields.
+- [x] Save a survey as Draft.
+- [x] Load an existing survey for editing.
+- [x] Prevent editing an active survey unless it is first closed.
+
+Verified locally: editor UI and data-access tests cover new/existing routes, field validation, optional description, both question types, add/delete/reorder behavior without losing text, confirmation cancellation, fixed True/False choices, read-only guards, pending/error states, and save request/navigation wiring. Existing authentication/dashboard regression tests remain passing. The new `supabase/002_save_survey_draft.sql` adds only an instructor save RPC over the existing tables. Disposable PostgreSQL tests verify atomic creation/replacement, rollback after a failed write, ordering, stale-update rejection, active/archived/response-bearing locks, and execution permissions.
+
+The user confirmed successful remote execution of `supabase/002_save_survey_draft.sql`. A remote anonymous API probe in `scripts/verify-editor-remote.mjs` independently verified that Save Draft rejects anonymous callers without creating data. The user subsequently confirmed that `supabase/verify_phase5.sql` worked successfully in Supabase SQL Editor. This verifies positive atomic saves, persisted data/order, rollback after invalid replacements, stale-update rejection, active/archived/response-bearing locks, and permissions under database roles. Its transaction rolled back fixture changes before reporting success. All 15 Phase 5 items are now checked. No further manual Supabase steps are required for Phase 5. Real-account browser create/edit/save verification is still manual; see README.md. No remote SQL was applied by the agent, no secrets were displayed, and no Phase 6 activation/QR implementation was added.
 
 ---
 
 # Phase 6 — Survey Activation
 
-- [ ] Add activation logic.
-- [ ] Ensure at most one survey is Active.
-- [ ] Automatically close the previously active survey.
-- [ ] Generate a public survey slug or identifier.
-- [ ] Generate the public survey URL.
-- [ ] Generate a QR code from the public URL.
-- [ ] Create a Present Survey page.
-- [ ] Display survey title and QR code.
-- [ ] Display a readable fallback URL.
-- [ ] Add a Close Survey button.
-- [ ] Add a Download QR Code button.
+- [x] Add activation logic.
+- [x] Ensure at most one survey is Active.
+- [x] Automatically close the previously active survey.
+- [x] Generate a public survey slug or identifier.
+- [x] Generate the public survey URL.
+- [x] Generate a QR code from the public URL.
+- [x] Create a Present Survey page.
+- [x] Display survey title and QR code.
+- [x] Display a readable fallback URL.
+- [x] Add a Close Survey button.
+- [x] Add a Download QR Code button.
+
+Verified scope: dashboard activation navigates to the protected `/surveys/:id/present` page; the editor saves before activating and preserves a successfully saved Draft if activation fails. Both use the existing `activate_survey` RPC. The one-active index, previous-survey closing, and generated UUID slug are the unchanged Phase 2 backend behavior previously verified remotely and in local concurrency tests. No new Supabase SQL, schema, grants, or credentials were required.
+
+The Present page shows a large black-on-white QR, the same readable current-origin `/s/:slug` URL, instructor-only response count, a manual count/status refresh, confirmed Close using `close_survey`, and PNG download. Closing or refreshing an inactive survey hides QR joining controls. QR failures retain the fallback URL when available. Presentation and editor route bundles are loaded lazily. Results remains an unavailable destination, and `/s/:slug` remains the public unavailable page until Phase 7; no student submission UI was added.
+
+Verification: full automated suite passes (94 tests, including 25 added cases and updated dashboard/editor regression assertions). Tests cover protected presentation routing, save-before-activate ordering, confirmation cancellation, activation/save failures, dashboard navigation, current-origin URL construction, actual 1024px PNG generation, matching image/download data, counts, refresh, close success/failure, inactive states, and loading/QR errors. Lint, formatting, and TypeScript/production build pass without build-size warnings. Real-account browser presentation, PNG download, and phone scan checks remain manual in README.md. No Phase 7 or later checklist items are checked.
 
 ---
 

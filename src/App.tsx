@@ -1,9 +1,31 @@
-import { Link, Outlet, Route, Routes } from 'react-router';
+import { Link, Outlet, Route, Routes, useParams } from 'react-router';
 import AuthProvider from './auth/AuthProvider';
 import ProtectedRoute from './components/ProtectedRoute';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
+import { lazy, Suspense } from 'react';
+
+const PresentSurveyPage = lazy(() => import('./pages/PresentSurveyPage'));
+const SurveyEditorPage = lazy(() => import('./pages/SurveyEditorPage'));
+
+function PresentRoute() {
+  const { id } = useParams();
+  return (
+    <Suspense fallback={<p role="status">Loading presentation…</p>}>
+      <PresentSurveyPage key={id} surveyId={id!} />
+    </Suspense>
+  );
+}
+
+function EditorRoute() {
+  const { id } = useParams();
+  return (
+    <Suspense fallback={<p role="status">Loading editor…</p>}>
+      <SurveyEditorPage key={id ?? 'new'} surveyId={id} />
+    </Suspense>
+  );
+}
 
 function InstructorRoutes() {
   return (
@@ -32,6 +54,9 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/surveys/new" element={<EditorRoute />} />
+          <Route path="/surveys/:id/edit" element={<EditorRoute />} />
+          <Route path="/surveys/:id/present" element={<PresentRoute />} />
           <Route path="/surveys/*" element={<UnavailablePage />} />
         </Route>
       </Route>

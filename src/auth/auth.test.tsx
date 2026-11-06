@@ -13,6 +13,10 @@ const auth = vi.hoisted(() => ({
   unsubscribe: vi.fn(),
 }));
 vi.mock('../lib/supabase', () => ({ getSupabaseClient: () => ({ auth }) }));
+vi.mock('../lib/surveys', async (original) => ({
+  ...(await original<typeof import('../lib/surveys')>()),
+  listSurveys: () => Promise.resolve([]),
+}));
 
 const session: Session = {
   access_token: 'synthetic-test-token',
@@ -80,18 +84,20 @@ describe('Phase 3 instructor authentication', () => {
     expect(auth.getSession).not.toHaveBeenCalled();
   });
 
-  it.each(['/dashboard', '/surveys/new', '/surveys/example/results'])(
-    'redirects signed-out users from %s to login',
-    async (path) => {
-      renderRoute(path);
-      expect(
-        await screen.findByRole('heading', { name: 'Instructor Login' }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('heading', { name: 'Dashboard' }),
-      ).not.toBeInTheDocument();
-    },
-  );
+  it.each([
+    '/dashboard',
+    '/surveys/new',
+    '/surveys/example/results',
+    '/surveys/example/present',
+  ])('redirects signed-out users from %s to login', async (path) => {
+    renderRoute(path);
+    expect(
+      await screen.findByRole('heading', { name: 'Instructor Login' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Dashboard' }),
+    ).not.toBeInTheDocument();
+  });
 
   it('waits for restoration and restores an instructor on direct load/refresh', async () => {
     let resolve!: (value: { data: { session: Session }; error: null }) => void;
